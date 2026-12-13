@@ -540,9 +540,19 @@
   <div id="toastBox"></div>
 
   <script>
+    /**
+     * =========================================================================
+     * CẤU HÌNH DUY NHẤT — SỬA Ở ĐÂY LÀ ĐỦ
+     * -------------------------------------------------------------------------
+     * Toàn bộ nội dung trang (video, avatar, tên, bio, thông số, link FB/
+     * TikTok/Zalo) lấy trực tiếp từ object bên dưới.
+     * Máy nào mở file này cũng thấy y hệt — không còn lưu theo trình duyệt.
+     * Muốn đổi nội dung: sửa giá trị trong DEFAULT_PROFILE rồi upload lại file.
+     * =========================================================================
+     */
     const DEFAULT_PROFILE = {
       videoUrl: "https://raw.githubusercontent.com/buivietduc07/locket-gold/c5da6298248ac1b1bf088692f1f9bae80164da4c/snaptik.vn_7553702820625632543.mp4",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      avatar: "https://raw.githubusercontent.com/buivietduc07/profile1/main/buivduc07.jpg",
       name: "Bùi Việt Đức",
       tagline: "Creator • Developer • Digital Lifestyle",
       bio: "Chào mừng bạn đến với không gian cá nhân của mình. Kết nối cùng mình qua các nền tảng bên dưới nhé!",
@@ -552,9 +562,9 @@
       stat2Lbl: "Dự án",
       stat3Val: "24/7",
       stat3Lbl: "Kết nối",
-      fbUrl: "https://facebook.com",
-      tiktokUrl: "https://www.tiktok.com",
-      zaloUrl: "https://zalo.me"
+      fbUrl: "https://facebook.com/buivduc07",
+      tiktokUrl: "https://www.tiktok.com/buivduc24",
+      zaloUrl: "https://zalo.me/0904252080"
     };
 
     let currentProfile = { ...DEFAULT_PROFILE };
@@ -616,7 +626,7 @@
         const digitsOnly = val.replace(/[\s.-]/g, "");
         if (/^(\+?84|0)\d{8,10}$/.test(digitsOnly)) {
           const cleanPhone = digitsOnly.replace(/^\+84/, "0");
-          return `https://zalo.me/0904252080${cleanPhone}`;
+          return `https://zalo.me/${cleanPhone}`;
         }
       }
 
@@ -624,7 +634,7 @@
         // Nếu nhập @username hoặc username không có domain
         if (!val.includes(".") && !val.startsWith("http")) {
           const handle = val.startsWith("@") ? val : `@${val}`;
-          return `https://www.tiktok.com/buivduc24${handle}`;
+          return `https://www.tiktok.com/${handle}`;
         }
       }
 
