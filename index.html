@@ -2,987 +2,946 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Bùi Việt Đức</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profile 5D | Giới Thiệu Cá Nhân</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter & Space Grotesk -->
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
+    :root {
+      --perspective: 1200px;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #f472b6;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100%;
-      overflow-x: hidden;
-      background-color: #050811;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050814;
       color: #f8fafc;
-      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
     }
 
-    /* Nền dự phòng Animated Mesh Gradient khi video đang tải */
-    @keyframes meshGradientShift {
-      0% {
-        background-position: 0% 50%;
-      }
-      50% {
-        background-position: 100% 50%;
-      }
-      100% {
-        background-position: 0% 50%;
-      }
-    }
-
-    .fallback-mesh-bg {
+    /* Nền Mesh Gradient động dự phòng khi video tải chậm */
+    .fallback-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: linear-gradient(-45deg, #050811, #0d1936, #1a103c, #072235);
-      background-size: 400% 400%;
-      animation: meshGradientShift 14s ease infinite;
-      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(129, 140, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.16), transparent 55%),
+        linear-gradient(135deg, #040712 0%, #0b1126 50%, #060919 100%);
+      background-size: 160% 160%;
+      animation: meshShift 14s ease-in-out infinite alternate;
     }
 
-    /* Container Video nền toàn màn hình với GPU acceleration */
-    #videoContainer {
+    @keyframes meshShift {
+      0% { background-position: 0% 20%; }
+      100% { background-position: 100% 80%; }
+    }
+
+    /* Video nền .mp4 tối ưu GPU */
+    .video-bg-wrapper {
       position: fixed;
-      inset: -3%;
-      width: 106%;
-      height: 106%;
+      inset: 0;
       z-index: 1;
       overflow: hidden;
       pointer-events: none;
-      will-change: transform;
-      transform: translate3d(0, 0, 0) scale(1.04);
     }
 
     #bgVideo {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 104%;
+      min-height: 104%;
+      width: auto;
+      height: auto;
       object-fit: cover;
-      filter: brightness(0.76) contrast(1.06);
-      pointer-events: none;
+      transform: translate3d(-50%, -50%, 0) scale(1.04);
+      will-change: transform;
+      transition: opacity 0.6s ease;
     }
 
-    /* Lớp phủ gradient tối nhẹ giúp chữ sắc nét */
-    .video-dark-overlay {
+    /* Lớp phủ vignette & tối nhẹ giúp chữ luôn sắc nét */
+    .video-overlay {
       position: fixed;
       inset: 0;
       z-index: 2;
-      background: radial-gradient(circle at center, rgba(6, 10, 22, 0.35) 0%, rgba(4, 7, 16, 0.78) 100%);
       pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(5, 8, 20, 0.22) 0%, rgba(4, 7, 18, 0.72) 100%),
+        linear-gradient(to bottom, rgba(4, 7, 18, 0.35), rgba(4, 7, 18, 0.55));
     }
 
     /* Sân khấu không gian 5D */
-    .scene-5d {
+    .stage-5d {
       position: relative;
       z-index: 10;
-      perspective: 1200px;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1rem 2.5rem;
+      perspective: var(--perspective);
+      overflow: hidden;
+    }
+
+    /* Các hạt ánh sáng nổi 3D trong không gian */
+    .orb-field {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
       transform-style: preserve-3d;
+    }
+
+    .floating-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(1px);
+      opacity: 0.65;
+      will-change: transform;
+      animation: floatPulse 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatPulse {
+      0% { opacity: 0.35; scale: 0.92; }
+      100% { opacity: 0.8; scale: 1.08; }
     }
 
     /* Thẻ Profile Glassmorphism 5D */
-    #profileCard {
+    .profile-card-5d {
       position: relative;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 28px;
+      padding: 2rem 1.5rem 1.75rem;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 28px 65px -12px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+        0 0 40px rgba(56, 189, 248, 0.12);
       transform-style: preserve-3d;
       will-change: transform;
-      transform: rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
-      background: rgba(13, 20, 38, 0.52);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow:
-        0 28px 65px -15px rgba(0, 0, 0, 0.8),
-        inset 0 1px 1px rgba(255, 255, 255, 0.22);
     }
 
-    @media (max-width: 640px) {
-      #profileCard {
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-    }
-
-    /* Lớp ánh sáng phản chiếu tách riêng hoàn toàn (không cản trở click/touch) */
-    #cardGlare {
+    /* Lớp ánh sáng phản chiếu tách riêng hoàn toàn khỏi hit-testing */
+    .card-glare-layer {
       position: absolute;
       inset: 0;
-      border-radius: inherit;
+      border-radius: 28px;
+      overflow: hidden;
       pointer-events: none;
       z-index: 1;
-      opacity: 0;
-      transition: opacity 0.28s ease;
+    }
+
+    #cardGlare {
+      position: absolute;
+      inset: -40%;
       background: radial-gradient(
         circle at 50% 50%,
         rgba(255, 255, 255, 0.22) 0%,
-        rgba(56, 189, 248, 0.08) 38%,
-        transparent 72%
+        rgba(56, 189, 248, 0.08) 28%,
+        transparent 62%
       );
-      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.3s ease;
     }
 
-    /* Các hạt ánh sáng nổi 3D xung quanh thẻ */
-    @keyframes floatParticle {
-      0%, 100% {
-        transform: translate3d(0, 0, 50px) scale(1);
-        opacity: 0.55;
-      }
-      50% {
-        transform: translate3d(0, -10px, 65px) scale(1.18);
-        opacity: 0.95;
-      }
+    /* Các lớp chiều sâu theo trục Z (5D Parallax Layers) */
+    .layer-z-1 {
+      position: relative;
+      z-index: 10;
+      transform: translateZ(24px);
+      transform-style: preserve-3d;
     }
 
-    .floating-particle {
+    .layer-z-2 {
+      position: relative;
+      z-index: 20;
+      transform: translateZ(42px);
+      transform-style: preserve-3d;
+    }
+
+    .layer-z-3 {
+      position: relative;
+      z-index: 30;
+      transform: translateZ(58px);
+      transform-style: preserve-3d;
+    }
+
+    /* Khối nút mạng xã hội đặt cao nhất và tách biệt hit-testing */
+    .social-layer {
+      position: relative;
+      z-index: 60;
+      transform: translateZ(68px);
+      pointer-events: auto;
+    }
+
+    /* Vòng hào quang Avatar */
+    .avatar-ring {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto;
+      border-radius: 9999px;
+      padding: 3px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6, #38bdf8);
+      background-size: 250% 250%;
+      animation: ringSpin 6s linear infinite;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+    }
+
+    @keyframes ringSpin {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 3px solid #090e1f;
+      background-color: #0f172a;
+    }
+
+    /* Huy hiệu trạng thái online */
+    .status-dot {
       position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 18px;
+      height: 18px;
       border-radius: 9999px;
-      pointer-events: none;
-      z-index: 2;
-      animation: floatParticle 4.5s ease-in-out infinite;
+      background: #22c55e;
+      border: 3px solid #090e1f;
+      box-shadow: 0 0 12px #22c55e;
     }
 
-    /* Các lớp chiều sâu Z-axis */
-    .z-layer-avatar {
-      position: relative;
-      z-index: 20;
-      transform: translateZ(45px);
-      transform-style: preserve-3d;
+    /* Thẻ thông số */
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
     }
 
-    .z-layer-name {
-      position: relative;
-      z-index: 20;
-      transform: translateZ(35px);
-      transform-style: preserve-3d;
+    .stat-box:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(56, 189, 248, 0.38);
+      transform: translateY(-2px);
     }
 
-    .z-layer-bio {
+    /* Nút liên kết mạng xã hội tối ưu cảm ứng */
+    .social-btn {
       position: relative;
-      z-index: 20;
-      transform: translateZ(25px);
-      transform-style: preserve-3d;
-    }
-
-    .z-layer-stats {
-      position: relative;
-      z-index: 20;
-      transform: translateZ(30px);
-      transform-style: preserve-3d;
-    }
-
-    /* Khối chứa nút mạng xã hội được nâng cao z-index và đảm bảo touch/click 100% */
-    .z-layer-socials {
-      position: relative;
-      z-index: 60;
-      transform: translateZ(40px);
-      transform-style: preserve-3d;
-      pointer-events: auto;
-      touch-action: manipulation;
-    }
-
-    .social-link-btn {
-      position: relative;
-      z-index: 60;
-      pointer-events: auto;
-      touch-action: manipulation;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.9rem 1.15rem;
+      border-radius: 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #ffffff;
+      text-decoration: none;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* Viền sáng xoay quanh Avatar */
-    @keyframes spinRing {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
+    .social-btn:hover {
+      transform: translateY(-2px) scale(1.015);
+      border-color: rgba(255, 255, 255, 0.32);
     }
 
-    .avatar-glow-ring {
-      animation: spinRing 7s linear infinite;
-      will-change: transform;
+    .social-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-fb:hover {
+      background: linear-gradient(135deg, rgba(24, 119, 242, 0.55), rgba(37, 99, 235, 0.38));
+      box-shadow: 0 10px 26px -6px rgba(24, 119, 242, 0.5);
+    }
+
+    .btn-tiktok:hover {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.48), rgba(6, 182, 212, 0.42));
+      box-shadow: 0 10px 26px -6px rgba(236, 72, 153, 0.45);
+    }
+
+    .btn-zalo:hover {
+      background: linear-gradient(135deg, rgba(0, 104, 255, 0.55), rgba(14, 165, 233, 0.4));
+      box-shadow: 0 10px 26px -6px rgba(0, 104, 255, 0.5);
+    }
+
+    /* Thanh trên cùng: Chỉ chứa IP Badge (khi có ?myip) và nút Tùy chỉnh (chỉ Admin IP) */
+    .top-hud {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       pointer-events: none;
     }
 
-    /* Thanh cuộn gọn đẹp trong Modal */
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
+    .hud-pill {
+      pointer-events: auto;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
       border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud-pill:hover {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .hud-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal Tùy chỉnh Admin */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(3, 6, 16, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 1.5rem;
+      background: #0b1124;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: #38bdf8;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Toast thông báo gọn nhẹ */
+    #toastBox {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 150;
+      padding: 0.65rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastBox.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 420px) {
+      .profile-card-5d {
+        padding: 1.65rem 1.15rem 1.45rem;
+        border-radius: 24px;
+      }
+      .avatar-ring {
+        width: 98px;
+        height: 98px;
+      }
     }
   </style>
 </head>
-<body class="relative min-h-screen flex items-center justify-center p-4 sm:p-6">
+<body>
+  <!-- Nền gradient động dự phòng -->
+  <div class="fallback-bg"></div>
 
-  <!-- 1. Nền dự phòng Animated Mesh Gradient -->
-  <div class="fallback-mesh-bg"></div>
-
-  <!-- 2. Video nền .mp4 toàn màn hình -->
-  <div id="videoContainer">
-    <video
-      id="bgVideo"
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="auto"
-    >
-      <source
-        id="bgVideoSource"
-        src="https://raw.githubusercontent.com/buivietduc07/locket-gold/c5da6298248ac1b1bf088692f1f9bae80164da4c/snaptik.vn_7553702820625632543.mp4"
-        type="video/mp4"
-      />
-    </video>
+  <!-- Video nền .mp4 toàn màn hình -->
+  <div class="video-bg-wrapper">
+    <video id="bgVideo" autoplay loop muted playsinline preload="auto" crossorigin="anonymous"></video>
   </div>
 
-  <!-- 3. Lớp phủ gradient tối nhẹ -->
-  <div class="video-dark-overlay"></div>
+  <!-- Lớp phủ làm dịu ánh sáng -->
+  <div class="video-overlay"></div>
 
-  <!-- 4. Hộp hiển thị IP hiện tại khi URL có tham số ?myip -->
-  <div
-    id="myIpBox"
-    style="display: none;"
-    class="fixed top-4 left-4 z-50 flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-cyan-400/40 backdrop-blur-md text-xs text-slate-200 shadow-2xl"
-  >
-    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-    <span>IP của bạn: <strong id="myIpText" class="font-mono text-cyan-300">Đang kiểm tra...</strong></span>
-    <button
-      id="copyMyIpBtn"
-      type="button"
-      class="px-2.5 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/35 text-cyan-200 font-semibold transition active:scale-95"
-    >
-      Sao chép IP
-    </button>
-  </div>
+  <!-- Các hạt ánh sáng 3D nổi -->
+  <div class="orb-field" id="orbField"></div>
 
-  <!-- 5. Thanh điều khiển góc trên bên phải -->
-  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
-    <!-- Nút bật/tắt âm thanh nền -->
-    <button
-      id="toggleSoundBtn"
-      type="button"
-      title="Bật hoặc tắt âm thanh video nền"
-      class="w-11 h-11 rounded-2xl bg-slate-900/70 hover:bg-slate-800/85 border border-white/15 backdrop-blur-md flex items-center justify-center text-slate-200 shadow-lg transition active:scale-95"
-    >
-      <!-- Icon Tắt tiếng mặc định -->
-      <svg id="soundOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-      </svg>
-      <!-- Icon Bật tiếng -->
-      <svg id="soundOnIcon" class="w-5 h-5 text-cyan-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
-      </svg>
-    </button>
+  <!-- Thanh điều hướng tối giản: Chỉ IP Badge (?myip) & nút Tùy chỉnh (Admin IP) -->
+  <header class="top-hud">
+    <div>
+      <!-- Huy hiệu hiển thị IP chỉ xuất hiện khi URL có tham số ?myip -->
+      <div id="myIpBadge" class="hud-pill" style="display: none;">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="myIpText">Đang lấy IP...</span>
+        <button id="copyIpBtn" type="button" class="ml-1 px-2.5 py-0.5 rounded-full bg-sky-500/25 hover:bg-sky-500/40 text-sky-300 text-xs font-semibold transition">
+          Sao chép IP
+        </button>
+      </div>
+    </div>
 
-    <!-- Nút Cảm biến 5D (Con quay hồi chuyển cho điện thoại) -->
-    <button
-      id="gyroSensorBtn"
-      type="button"
-      title="Kích hoạt cảm biến nghiêng 5D trên điện thoại"
-      class="flex items-center gap-1.5 px-3.5 h-11 rounded-2xl bg-slate-900/70 hover:bg-slate-800/85 border border-white/15 backdrop-blur-md text-xs font-semibold text-cyan-300 shadow-lg transition active:scale-95"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3m-9-4l2 4-4 2 2-6z" />
-      </svg>
-      <span id="gyroBtnLabel">Cảm biến 5D</span>
-    </button>
+    <div>
+      <!-- Nút Tùy chỉnh mặc định ẨN HOÀN TOÀN, chỉ mở khi IP trùng khớp ADMIN_IPS -->
+      <button id="openAdminBtn" type="button" class="hud-pill" style="display: none;" aria-label="Tùy chỉnh hồ sơ">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Tùy chỉnh</span>
+      </button>
+    </div>
+  </header>
 
-    <!-- Nút Tùy chỉnh (Mặc định ẩn hoàn toàn, chỉ hiện khi IP khớp ADMIN_IPS) -->
-    <button
-      id="adminCustomizeBtn"
-      type="button"
-      style="display: none;"
-      title="Tùy chỉnh Profile & Video .mp4 (Chỉ Admin)"
-      class="items-center gap-2 px-3.5 h-11 rounded-2xl bg-slate-900/75 hover:bg-slate-800/90 border border-cyan-400/35 backdrop-blur-md text-xs sm:text-sm font-semibold text-white shadow-lg transition active:scale-95"
-    >
-      <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-      </svg>
-      <span>Tùy chỉnh</span>
-    </button>
-  </div>
+  <!-- Sân khấu chính hiệu ứng 5D -->
+  <main class="stage-5d" id="stage5d">
+    <section class="profile-card-5d" id="profileCard">
+      <!-- Lớp ánh sáng phản chiếu 3D tách biệt hoàn toàn khỏi thao tác chạm -->
+      <div class="card-glare-layer">
+        <div id="cardGlare"></div>
+      </div>
 
-  <!-- 6. Thông báo Toast mượt mà -->
-  <div
-    id="toastNotification"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/35 text-cyan-200 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[92vw]"
-  >
-    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="toastMessage" class="truncate">Thông báo</span>
-  </div>
-
-  <!-- 7. Sân khấu chính chứa Thẻ Profile 5D -->
-  <main class="scene-5d w-full max-w-[430px] mx-auto my-auto pt-12 pb-6 sm:py-8">
-    <section id="profileCard" class="rounded-3xl p-6 sm:p-8 text-center">
-      <!-- Lớp ánh sáng phản chiếu tách biệt hoàn toàn (pointer-events: none, z-index: 1) -->
-      <div id="cardGlare"></div>
-
-      <!-- Các hạt ánh sáng nổi 3D xung quanh thẻ -->
-      <span class="floating-particle w-2 h-2 bg-cyan-400/70 top-7 left-7 blur-[0.5px]" style="animation-delay: 0s;"></span>
-      <span class="floating-particle w-2.5 h-2.5 bg-fuchsia-400/60 top-14 right-8 blur-[0.5px]" style="animation-delay: 1.2s;"></span>
-      <span class="floating-particle w-1.5 h-1.5 bg-sky-300/80 bottom-24 left-6" style="animation-delay: 2.1s;"></span>
-      <span class="floating-particle w-2 h-2 bg-indigo-400/70 bottom-16 right-7" style="animation-delay: 0.7s;"></span>
-
-      <!-- Lớp 1: Khung Avatar phát sáng + Chấm trạng thái Online (translateZ(45px)) -->
-      <div class="z-layer-avatar relative w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5">
-        <div class="avatar-glow-ring absolute -inset-1.5 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-fuchsia-500 opacity-90 blur-[2px]"></div>
-        <div class="relative w-full h-full rounded-full p-1 bg-slate-950/90 overflow-hidden shadow-2xl">
+      <!-- Lớp chiều sâu 1: Avatar -->
+      <div class="layer-z-3 mb-4">
+        <div class="avatar-ring">
           <img
             id="profileAvatar"
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
-            alt="Ảnh đại diện cá nhân"
-            onerror="this.src='https://placehold.co/300x300/0f172a/38bdf8?text=AVATAR'"
-            class="w-full h-full object-cover rounded-full"
+            alt="Ảnh đại diện"
+            onerror="this.onerror=null;this.src='https://placehold.co/300x300/0f172a/38bdf8?text=VIP';"
           />
+          <span class="status-dot" title="Đang hoạt động"></span>
         </div>
-        <!-- Chấm trạng thái Online -->
-        <span
-          title="Đang trực tuyến"
-          class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-400 border-[3px] border-slate-950 shadow-lg flex items-center justify-center"
-        >
-          <span class="w-full h-full rounded-full bg-emerald-400 animate-ping opacity-75"></span>
-        </span>
       </div>
 
-      <!-- Lớp 2: Tên hiển thị + Huy hiệu tích xanh + Nghề nghiệp/Handle (translateZ(35px)) -->
-      <div class="z-layer-name mb-3.5">
-        <div class="inline-flex items-center justify-center gap-1.5">
-          <h1 id="profileName" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
+      <!-- Lớp chiều sâu 2: Tên + Tích xanh + Tiểu sử -->
+      <div class="layer-z-2 text-center mb-5">
+        <div class="inline-flex items-center justify-center gap-1.5 mb-1.5">
+          <h1 id="profileName" class="text-2xl sm:text-[26px] font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-100 to-indigo-200 bg-clip-text text-transparent">
             Bùi Việt Đức
           </h1>
-          <!-- Huy hiệu tích xanh -->
-          <span
-            title="Tài khoản chính chủ đã xác minh"
-            class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sky-500 text-white shadow-md shrink-0"
-          >
-            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-            </svg>
-          </span>
+          <!-- Huy hiệu xác minh -->
+          <svg class="w-5 h-5 text-sky-400 shrink-0 drop-shadow" viewBox="0 0 24 24" fill="currentColor" aria-label="Đã xác minh">
+            <path d="M12 2l2.39 2.15 3.19-.41.94 3.08 2.83 1.54-.89 3.1 1.48 2.86-2.34 2.2-.22 3.21-3.17.56-1.75 2.7L12 21.75l-2.46 1.24-1.75-2.7-3.17-.56-.22-3.21-2.34-2.2 1.48-2.86-.89-3.1 2.83-1.54.94-3.08 3.19.41L12 2zm-1.2 13.4l5.4-5.4-1.4-1.4-4 4-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+          </svg>
         </div>
-        <p id="profileHandle" class="text-xs sm:text-sm font-medium text-cyan-300 mt-1 tracking-wide">
-          @buivietduc07 • Digital Creator &amp; Developer
+
+        <p id="profileTagline" class="text-xs font-semibold uppercase tracking-widest text-sky-300/90 mb-2">
+          Creator • Developer • Digital Lifestyle
+        </p>
+
+        <p id="profileBio" class="text-sm text-slate-200/90 leading-relaxed max-w-xs mx-auto">
+          Chào mừng bạn đến với không gian cá nhân của mình. Kết nối cùng mình qua các nền tảng bên dưới nhé!
         </p>
       </div>
 
-      <!-- Lớp 3: Dòng tiểu sử ngắn gọn (translateZ(25px)) -->
-      <div class="z-layer-bio mb-6">
-        <p id="profileBio" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs mx-auto">
-          Chia sẻ kiến thức công nghệ, thiết kế giao diện sáng tạo và kết nối cộng đồng số Việt Nam.
-        </p>
-      </div>
-
-      <!-- Lớp 4: Hàng 3 ô thông số nổi bật (translateZ(30px)) -->
-      <div class="z-layer-stats grid grid-cols-3 gap-2.5 mb-6">
-        <div class="rounded-2xl bg-white/[0.06] border border-white/10 py-2.5 px-2 shadow-inner">
-          <div id="statVal1" class="font-display text-base sm:text-lg font-bold text-white">5+</div>
-          <div id="statLbl1" class="text-[11px] text-slate-400 mt-0.5">Kinh nghiệm</div>
+      <!-- Lớp chiều sâu 3: 3 thẻ thông số thống kê -->
+      <div class="layer-z-1 grid grid-cols-3 gap-2.5 mb-6">
+        <div class="stat-box">
+          <div id="stat1Val" class="text-base sm:text-lg font-extrabold text-white">128K</div>
+          <div id="stat1Lbl" class="text-[11px] font-medium text-slate-300/80 mt-0.5">Followers</div>
         </div>
-        <div class="rounded-2xl bg-white/[0.06] border border-white/10 py-2.5 px-2 shadow-inner">
-          <div id="statVal2" class="font-display text-base sm:text-lg font-bold text-cyan-300">128</div>
-          <div id="statLbl2" class="text-[11px] text-slate-400 mt-0.5">Dự án</div>
+        <div class="stat-box">
+          <div id="stat2Val" class="text-base sm:text-lg font-extrabold text-sky-300">99+</div>
+          <div id="stat2Lbl" class="text-[11px] font-medium text-slate-300/80 mt-0.5">Dự án</div>
         </div>
-        <div class="rounded-2xl bg-white/[0.06] border border-white/10 py-2.5 px-2 shadow-inner">
-          <div id="statVal3" class="font-display text-base sm:text-lg font-bold text-fuchsia-300">24/7</div>
-          <div id="statLbl3" class="text-[11px] text-slate-400 mt-0.5">Kết nối</div>
+        <div class="stat-box">
+          <div id="stat3Val" class="text-base sm:text-lg font-extrabold text-pink-300">24/7</div>
+          <div id="stat3Lbl" class="text-[11px] font-medium text-slate-300/80 mt-0.5">Kết nối</div>
         </div>
       </div>
 
-      <!-- Lớp 5: Hàng 3 nút mạng xã hội chính: Facebook, TikTok, Zalo (translateZ(40px), z-index: 60) -->
-      <div class="z-layer-socials space-y-2.5">
-        <!-- Nút Facebook -->
-        <a
-          id="btnFacebook"
-          href="https://www.facebook.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="social-link-btn group flex items-center justify-between w-full px-4 py-3.5 rounded-2xl bg-white/[0.08] hover:bg-blue-600/25 active:bg-blue-600/35 border border-white/15 hover:border-blue-400/50 transition-all duration-200 active:scale-[0.98]"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
-              </svg>
-            </span>
-            <span class="text-sm font-semibold text-white">Facebook</span>
-          </span>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-300 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+      <!-- Lớp nổi cao nhất (z-index: 60): Các nút Facebook, TikTok, Zalo -->
+      <div class="social-layer flex flex-col gap-3">
+        <a id="linkFb" href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn btn-fb">
+          <svg class="w-5 h-5 text-blue-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
           </svg>
+          <span>Facebook Cá Nhân</span>
         </a>
 
-        <!-- Nút TikTok -->
-        <a
-          id="btnTikTok"
-          href="https://www.tiktok.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="social-link-btn group flex items-center justify-between w-full px-4 py-3.5 rounded-2xl bg-white/[0.08] hover:bg-fuchsia-600/25 active:bg-fuchsia-600/35 border border-white/15 hover:border-fuchsia-400/50 transition-all duration-200 active:scale-[0.98]"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z" />
-              </svg>
-            </span>
-            <span class="text-sm font-semibold text-white">TikTok</span>
-          </span>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-fuchsia-300 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        <a id="linkTiktok" href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" class="social-btn btn-tiktok">
+          <svg class="w-5 h-5 text-pink-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
           </svg>
+          <span>Kênh TikTok</span>
         </a>
 
-        <!-- Nút Zalo -->
-        <a
-          id="btnZalo"
-          href="https://zalo.me"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="social-link-btn group flex items-center justify-between w-full px-4 py-3.5 rounded-2xl bg-white/[0.08] hover:bg-cyan-600/25 active:bg-cyan-600/35 border border-white/15 hover:border-cyan-400/50 transition-all duration-200 active:scale-[0.98]"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none">
-                <rect x="4" y="4" width="40" height="40" rx="12" fill="currentColor" fill-opacity="0.18" />
-                <text x="24" y="29" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="14">Zalo</text>
-              </svg>
-            </span>
-            <span class="text-sm font-semibold text-white">Zalo</span>
-          </span>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        <a id="linkZalo" href="https://zalo.me" target="_blank" rel="noopener noreferrer" class="social-btn btn-zalo">
+          <svg class="w-5 h-5 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.39 5.23 3.57 6.88-.15 1.15-.63 2.47-1.42 3.54-.21.28-.02.68.33.63 1.77-.25 3.63-.95 4.86-1.74.85.22 1.74.34 2.66.34 5.52 0 10-4.03 10-9S17.52 2 12 2zm-3.2 11.5H5.6c-.33 0-.6-.27-.6-.6 0-.15.06-.29.15-.4l2.45-3.1H5.6c-.33 0-.6-.27-.6-.6s.27-.6.6-.6h3.2c.33 0 .6.27.6.6 0 .15-.06.29-.15.4l-2.45 3.1h2c.33 0 .6.27.6.6s-.27.6-.6.6zm4.6 0h-1.2c-.33 0-.6-.27-.6-.6v-4.1c0-.33.27-.6.6-.6s.6.27.6.6v3.5h.6c.33 0 .6.27.6.6s-.27.6-.6.6zm3.5.1c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5zm0-3.8c-.72 0-1.3.58-1.3 1.3s.58 1.3 1.3 1.3 1.3-.58 1.3-1.3-.58-1.3-1.3-1.3z"/>
           </svg>
+          <span>Nhắn Tin Zalo</span>
         </a>
       </div>
     </section>
   </main>
 
-  <!-- 8. Modal Bảng Điều Khiển Tùy Chỉnh (Chỉ Admin mới mở được) -->
-  <div
-    id="adminModalBackdrop"
-    style="display: none;"
-    class="modal-backdrop fixed inset-0 z-[70] items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
-  >
-    <div class="custom-scroll w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/15 p-5 sm:p-6 shadow-2xl text-left">
-      <!-- Header Modal -->
-      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+  <!-- Modal Tùy chỉnh dành riêng cho Admin IP -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-panel">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
         <div>
-          <h2 class="font-display text-lg font-bold text-white">Tùy Chỉnh Profile &amp; Video .MP4</h2>
-          <p class="text-xs text-cyan-300 mt-0.5">Đã xác thực quyền Admin theo IP</p>
+          <h2 id="adminModalTitle" class="text-lg font-bold text-white">Tùy Chỉnh Profile 5D</h2>
+          <p class="text-xs text-slate-400">Tự động chuyển đổi link GitHub/Dropbox sang luồng phát .mp4</p>
         </div>
-        <button
-          id="closeAdminModalBtn"
-          type="button"
-          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition"
-        >
+        <button id="closeAdminBtn" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Form cấu hình -->
-      <form id="adminConfigForm" class="space-y-4 mt-4">
-        <!-- Link Video .mp4 -->
+      <form id="adminForm" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-1.5">
-            Link Video Nền (.MP4)
-          </label>
-          <input
-            id="cfgVideoUrl"
-            type="text"
-            placeholder="Dán link .mp4, GitHub blob hoặc Dropbox..."
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-          />
-          <p class="text-[11px] text-slate-400 mt-1">
-            Hỗ trợ tự chuyển đổi link GitHub (<code class="text-cyan-300">/blob/</code>) sang <code class="text-cyan-300">raw</code> và Dropbox sang phát trực tiếp.
-          </p>
-          <!-- Nút chọn video mặc định & 2 video mẫu -->
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button
-              type="button"
-              data-video-preset="https://raw.githubusercontent.com/buivietduc07/locket-gold/c5da6298248ac1b1bf088692f1f9bae80164da4c/snaptik.vn_7553702820625632543.mp4"
-              class="preset-video-choice px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/35 text-[11px] font-medium text-cyan-200 transition"
-            >
-              Video Mặc Định
-            </button>
-            <button
-              type="button"
-              data-video-preset="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-lines-27667-large.mp4"
-              class="preset-video-choice px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] text-slate-300 transition"
-            >
-              Mẫu 1: Mạng Lưới Neon
-            </button>
-            <button
-              type="button"
-              data-video-preset="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4"
-              class="preset-video-choice px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] text-slate-300 transition"
-            >
-              Mẫu 2: Không Gian Vũ Trụ
-            </button>
-          </div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Link Video Nền (.mp4)</label>
+          <input id="inpVideoUrl" type="text" class="input-field" placeholder="https://.../video.mp4" />
         </div>
 
-        <!-- Link Avatar -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Link Ảnh Đại Diện (Avatar URL)</label>
-          <input
-            id="cfgAvatar"
-            type="text"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
-          />
-        </div>
-
-        <!-- Tên & Handle/Chức danh -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Tên hiển thị</label>
-            <input
-              id="cfgName"
-              type="text"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
-            />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tên Hiển Thị</label>
+            <input id="inpName" type="text" class="input-field" placeholder="Nhập tên của bạn" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Handle / Chức danh</label>
-            <input
-              id="cfgHandle"
-              type="text"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
-            />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Dòng Chức Danh</label>
+            <input id="inpTagline" type="text" class="input-field" placeholder="Creator • Developer" />
           </div>
         </div>
 
-        <!-- Tiểu sử -->
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Tiểu sử ngắn gọn</label>
-          <textarea
-            id="cfgBio"
-            rows="2"
-            class="w-full px-3.5 py-2 rounded-2xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
-          ></textarea>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Link Ảnh Đại Diện (Avatar)</label>
+          <input id="inpAvatar" type="text" class="input-field" placeholder="https://.../avatar.jpg" />
         </div>
 
-        <!-- 3 ô thông số (số liệu & nhãn) -->
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">3 Ô Thông Số Nổi Bật (Số liệu &amp; Nhãn)</label>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="space-y-1.5">
-              <input
-                id="cfgStatVal1"
-                type="text"
-                placeholder="Số liệu 1"
-                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold text-white text-center focus:outline-none focus:border-cyan-400"
-              />
-              <input
-                id="cfgStatLbl1"
-                type="text"
-                placeholder="Nhãn 1"
-                class="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-white/10 text-[11px] text-slate-400 text-center focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-            <div class="space-y-1.5">
-              <input
-                id="cfgStatVal2"
-                type="text"
-                placeholder="Số liệu 2"
-                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold text-cyan-300 text-center focus:outline-none focus:border-cyan-400"
-              />
-              <input
-                id="cfgStatLbl2"
-                type="text"
-                placeholder="Nhãn 2"
-                class="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-white/10 text-[11px] text-slate-400 text-center focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-            <div class="space-y-1.5">
-              <input
-                id="cfgStatVal3"
-                type="text"
-                placeholder="Số liệu 3"
-                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold text-fuchsia-300 text-center focus:outline-none focus:border-cyan-400"
-              />
-              <input
-                id="cfgStatLbl3"
-                type="text"
-                placeholder="Nhãn 3"
-                class="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-white/10 text-[11px] text-slate-400 text-center focus:outline-none focus:border-cyan-400"
-              />
-            </div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Tiểu Sử Ngắn</label>
+          <textarea id="inpBio" rows="2" class="input-field" placeholder="Giới thiệu ngắn gọn về bạn..."></textarea>
+        </div>
+
+        <!-- 3 ô thông số thống kê -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Thông số 1</label>
+            <input id="inpStat1Val" type="text" class="input-field text-center" placeholder="128K" />
+            <input id="inpStat1Lbl" type="text" class="input-field text-center text-xs" placeholder="Followers" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Thông số 2</label>
+            <input id="inpStat2Val" type="text" class="input-field text-center" placeholder="99+" />
+            <input id="inpStat2Lbl" type="text" class="input-field text-center text-xs" placeholder="Dự án" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Thông số 3</label>
+            <input id="inpStat3Val" type="text" class="input-field text-center" placeholder="24/7" />
+            <input id="inpStat3Lbl" type="text" class="input-field text-center text-xs" placeholder="Kết nối" />
           </div>
         </div>
 
-        <!-- Liên kết Facebook, TikTok, Zalo -->
-        <div class="space-y-2.5">
+        <!-- Liên kết mạng xã hội -->
+        <div class="space-y-2.5 pt-1">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Link Facebook</label>
-            <input
-              id="cfgFacebook"
-              type="text"
-              placeholder="https://facebook.com/username"
-              class="w-full px-3.5 py-2 rounded-2xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-            />
+            <label class="block text-xs font-semibold text-blue-300 mb-1">Link Facebook</label>
+            <input id="inpFb" type="text" class="input-field" placeholder="https://facebook.com/username" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Link TikTok (hoặc @username)</label>
-              <input
-                id="cfgTikTok"
-                type="text"
-                placeholder="@username hoặc https://tiktok.com/@..."
-                class="w-full px-3.5 py-2 rounded-2xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Link Zalo (hoặc Số điện thoại)</label>
-              <input
-                id="cfgZalo"
-                type="text"
-                placeholder="0912345678 hoặc https://zalo.me/..."
-                class="w-full px-3.5 py-2 rounded-2xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-              />
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-pink-300 mb-1">Link hoặc @Username TikTok</label>
+            <input id="inpTiktok" type="text" class="input-field" placeholder="@username hoặc https://tiktok.com/@..." />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sky-300 mb-1">Link hoặc Số Điện Thoại Zalo</label>
+            <input id="inpZalo" type="text" class="input-field" placeholder="0912345678 hoặc https://zalo.me/..." />
           </div>
         </div>
 
-        <!-- Các nút hành động -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-white/10">
+        <!-- Các nút thao tác quản trị -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
           <div class="flex items-center gap-2">
-            <button
-              id="resetConfigBtn"
-              type="button"
-              class="px-3 py-2.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 text-xs font-medium text-slate-300 hover:text-rose-300 transition active:scale-95"
-            >
-              Khôi phục mặc định
-            </button>
-            <button
-              id="copyConfigJsonBtn"
-              type="button"
-              class="px-3 py-2.5 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-xs font-semibold text-purple-200 transition active:scale-95"
-            >
+            <button id="copyConfigBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/30 transition">
               Copy Config
             </button>
+            <button id="resetDefaultBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition">
+              Mặc định
+            </button>
           </div>
-
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition active:scale-95"
-          >
-            Lưu cấu hình
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white shadow-lg shadow-sky-500/25 transition">
+            Lưu Thay Đổi
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. CẤU HÌNH BẢO MẬT IP ADMIN
-    // Truy cập trang kèm đuôi ?myip (ví dụ: profile_5d.html?myip) để xem IP thật
-    // của bạn, bấm "Sao chép IP" và dán vào mảng ADMIN_IPS bên dưới.
-    // =========================================================================
-    const ADMIN_IPS = ["171.252.188.124"]; // <-- Thay thế bằng IP thật của Admin (ví dụ: ["113.190.45.12"])
+  <!-- Toast thông báo -->
+  <div id="toastBox"></div>
 
-    // =========================================================================
-    // 2. DỮ LIỆU MẶC ĐỊNH CỦA PROFILE (Có thể dán đè từ nút "Copy Config")
-    // =========================================================================
+  <script>
+    /**
+     * =========================================================================
+     * 1. DANH SÁCH ĐỊA CHỈ IP ADMIN ĐƯỢC PHÉP MỞ BẢNG TÙY CHỈNH
+     * - Mở trang với tham số ?myip (vd: profile_5d.html?myip) để xem & copy IP.
+     * - Dán IP của bạn vào mảng ADMIN_IPS bên dưới.
+     * =========================================================================
+     */
+    const ADMIN_IPS = [
+      "127.0.0.1",
+      "::1"
+      // Thêm IP công cộng của bạn vào đây, ví dụ: "113.190.xxx.xxx"
+    ];
+
+    /**
+     * =========================================================================
+     * 2. CẤU HÌNH HỒ SƠ MẶC ĐỊNH
+     * =========================================================================
+     */
     const DEFAULT_PROFILE = {
       videoUrl: "https://raw.githubusercontent.com/buivietduc07/locket-gold/c5da6298248ac1b1bf088692f1f9bae80164da4c/snaptik.vn_7553702820625632543.mp4",
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
       name: "Bùi Việt Đức",
-      handle: "@buivietduc07 • Digital Creator & Developer",
-      bio: "Chia sẻ kiến thức công nghệ, thiết kế giao diện sáng tạo và kết nối cộng đồng số Việt Nam.",
-      statVal1: "5+",
-      statLbl1: "Kinh nghiệm",
-      statVal2: "128",
-      statLbl2: "Dự án",
-      statVal3: "24/7",
-      statLbl3: "Kết nối",
-      facebook: "https://www.facebook.com",
-      tiktok: "https://www.tiktok.com",
-      zalo: "https://zalo.me"
+      tagline: "Creator • Developer • Digital Lifestyle",
+      bio: "Chào mừng bạn đến với không gian cá nhân của mình. Kết nối cùng mình qua các nền tảng bên dưới nhé!",
+      stat1Val: "128K",
+      stat1Lbl: "Followers",
+      stat2Val: "99+",
+      stat2Lbl: "Dự án",
+      stat3Val: "24/7",
+      stat3Lbl: "Kết nối",
+      fbUrl: "https://facebook.com",
+      tiktokUrl: "https://www.tiktok.com",
+      zaloUrl: "https://zalo.me"
     };
 
-    const STORAGE_KEY = "profile_5d_config_v3";
-    let currentProfile = { ...DEFAULT_PROFILE };
-    let isAdminAuthorized = false;
-    let detectedPublicIp = "";
+    const STORAGE_KEY = "profile_5d_config_v4";
+    let currentProfile = loadProfile();
+    let isAdminVerified = false;
+    let detectedVisitorIp = "";
 
-    // =========================================================================
-    // 3. CÁC HÀM TIỆN ÍCH CHUẨN HÓA LINK & THÔNG BÁO TOAST
-    // =========================================================================
-    let toastTimeout = null;
-    function showToast(message) {
-      const toastEl = document.getElementById("toastNotification");
-      const msgEl = document.getElementById("toastMessage");
-      if (!toastEl || !msgEl) return;
-
-      msgEl.textContent = message;
-      toastEl.classList.remove("opacity-0", "translate-y-2");
-      toastEl.classList.add("opacity-100", "translate-y-0");
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toastEl.classList.add("opacity-0", "translate-y-2");
-        toastEl.classList.remove("opacity-100", "translate-y-0");
-      }, 2500);
-    }
-
-    function copyTextToClipboard(text, successLabel) {
-      const tempArea = document.createElement("textarea");
-      tempArea.value = text;
-      tempArea.style.position = "fixed";
-      tempArea.style.opacity = "0";
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      try {
-        document.execCommand("copy");
-        showToast(successLabel);
-      } catch (err) {
-        showToast("Không thể tự động sao chép, vui lòng thử lại!");
-      }
-      document.body.removeChild(tempArea);
-    }
-
-    /**
-     * Tự động chuyển link GitHub blob & Dropbox sang link video trực tiếp
-     */
-    function normalizeDirectVideoUrl(url) {
-      if (!url || typeof url !== "string") return "";
-      let cleanUrl = url.trim();
-      if (!cleanUrl) return "";
-
-      // Chuyển đổi link GitHub: github.com/user/repo/blob/branch/file.mp4 -> raw.githubusercontent.com/user/repo/branch/file.mp4
-      const githubBlobPattern = /^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i;
-      if (githubBlobPattern.test(cleanUrl)) {
-        cleanUrl = cleanUrl.replace(githubBlobPattern, "https://raw.githubusercontent.com/$1/$2/$3");
-      }
-
-      // Chuyển đổi link Dropbox: dl=0 -> raw=1
-      if (/dropbox\.com/i.test(cleanUrl)) {
-        if (/([?&])dl=0/i.test(cleanUrl)) {
-          cleanUrl = cleanUrl.replace(/([?&])dl=0/i, "$1raw=1");
-        } else if (!/([?&])raw=1/i.test(cleanUrl)) {
-          cleanUrl += (cleanUrl.includes("?") ? "&" : "?") + "raw=1";
-        }
-      }
-
-      return cleanUrl;
-    }
-
-    /**
-     * Chuẩn hóa link mạng xã hội Facebook, TikTok, Zalo
-     */
-    function normalizeSocialUrl(platform, url) {
-      if (!url || typeof url !== "string") return "";
-      let trimmed = url.trim();
-      if (!trimmed) return "";
-
-      // Xử lý riêng cho Zalo nếu nhập số điện thoại (ví dụ: 0912345678 hoặc +84912345678)
-      if (platform === "zalo") {
-        const digitsOnly = trimmed.replace(/[\s.\-()]/g, "");
-        if (/^(\+84|84|0)\d{8,10}$/.test(digitsOnly)) {
-          const normalizedPhone = digitsOnly.replace(/^(\+84|84)/, "0");
-          return `https://zalo.me/${normalizedPhone}`;
-        }
-      }
-
-      // Xử lý riêng cho TikTok nếu nhập @username hoặc username ngắn
-      if (platform === "tiktok") {
-        if (trimmed.startsWith("@")) {
-          return `https://www.tiktok.com/${trimmed}`;
-        }
-        if (!trimmed.includes(".") && !trimmed.includes("/")) {
-          return `https://www.tiktok.com/@${trimmed}`;
-        }
-      }
-
-      // Tự động thêm https:// nếu thiếu giao thức
-      if (!/^https?:\/\//i.test(trimmed)) {
-        trimmed = `https://${trimmed}`;
-      }
-
-      return trimmed;
-    }
-
-    // =========================================================================
-    // 4. KIỂM TRA IP ADMIN & HIỂN THỊ ?myip
-    // =========================================================================
-    async function fetchVisitorPublicIp() {
-      const ipServices = [
-        { url: "https://api.ipify.org?format=json", field: "ip" },
-        { url: "https://api64.ipify.org?format=json", field: "ip" },
-        { url: "https://ipwho.is/", field: "ip" }
-      ];
-
-      for (const service of ipServices) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
-          const response = await fetch(service.url, {
-            signal: controller.signal,
-            cache: "no-store"
-          });
-          clearTimeout(timer);
-
-          if (response.ok) {
-            const data = await response.json();
-            if (data && data[service.field]) {
-              return String(data[service.field]).trim();
-            }
-          }
-        } catch (err) {
-          // Chuyển sang API dự phòng tiếp theo nếu lỗi mạng hoặc timeout
-        }
-      }
-      return "";
-    }
-
-    async function initAdminIpVerification() {
-      const hasMyIpQuery = window.location.search.includes("myip");
-      const myIpBox = document.getElementById("myIpBox");
-      const myIpText = document.getElementById("myIpText");
-      const copyMyIpBtn = document.getElementById("copyMyIpBtn");
-      const adminBtn = document.getElementById("adminCustomizeBtn");
-
-      if (hasMyIpQuery && myIpBox) {
-        myIpBox.style.display = "flex";
-      }
-
-      detectedPublicIp = await fetchVisitorPublicIp();
-
-      if (hasMyIpQuery && myIpText) {
-        myIpText.textContent = detectedPublicIp || "Không xác định được IP";
-        if (copyMyIpBtn) {
-          copyMyIpBtn.addEventListener("click", () => {
-            if (detectedPublicIp) {
-              copyTextToClipboard(detectedPublicIp, `Đã sao chép IP: ${detectedPublicIp}`);
-            } else {
-              showToast("Chưa lấy được địa chỉ IP hiện tại");
-            }
-          });
-        }
-      }
-
-      const cleanAdminList = ADMIN_IPS.map((ip) => String(ip).trim().toLowerCase());
-      if (detectedPublicIp && cleanAdminList.includes(detectedPublicIp.toLowerCase())) {
-        isAdminAuthorized = true;
-        if (adminBtn) {
-          adminBtn.style.display = "flex";
-        }
-      } else {
-        isAdminAuthorized = false;
-        if (adminBtn) {
-          adminBtn.style.display = "none";
-        }
-      }
-    }
-
-    // =========================================================================
-    // 5. HIỂN THỊ DỮ LIỆU PROFILE & XỬ LÝ NÚT MẠNG XÃ HỘI
-    // =========================================================================
+    // DOM Elements
     const bgVideo = document.getElementById("bgVideo");
-    const bgVideoSource = document.getElementById("bgVideoSource");
+    const profileCard = document.getElementById("profileCard");
+    const cardGlare = document.getElementById("cardGlare");
+    const orbField = document.getElementById("orbField");
+    const toastBox = document.getElementById("toastBox");
 
-    function loadStoredProfile() {
-      try {
-        const rawSaved = localStorage.getItem(STORAGE_KEY);
-        if (rawSaved) {
-          const parsed = JSON.parse(rawSaved);
-          currentProfile = { ...DEFAULT_PROFILE, ...parsed };
-        }
-      } catch (err) {
-        currentProfile = { ...DEFAULT_PROFILE };
-      }
-      renderProfileUI();
+    /**
+     * Hiển thị thông báo toast ngắn gọn
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      if (!toastBox) return;
+      toastBox.textContent = message;
+      toastBox.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.remove("show");
+      }, 2600);
     }
 
-    function renderProfileUI() {
-      const directVideo = normalizeDirectVideoUrl(currentProfile.videoUrl) || DEFAULT_PROFILE.videoUrl;
-      if (bgVideoSource.getAttribute("src") !== directVideo) {
-        bgVideoSource.setAttribute("src", directVideo);
+    /**
+     * Chuyển đổi link GitHub /blob/ hoặc Dropbox sang luồng phát video .mp4 trực tiếp
+     */
+    function normalizeDirectVideoUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== "string") return DEFAULT_PROFILE.videoUrl;
+      let url = rawUrl.trim();
+      if (!url) return DEFAULT_PROFILE.videoUrl;
+
+      // Chuyển link GitHub dạng /blob/ sang raw.githubusercontent.com
+      const ghBlobMatch = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+      if (ghBlobMatch) {
+        url = `https://raw.githubusercontent.com/${ghBlobMatch[1]}/${ghBlobMatch[2]}/${ghBlobMatch[3]}`;
+      }
+
+      // Chuyển link Dropbox sang raw=1
+      if (url.includes("dropbox.com")) {
+        url = url.replace(/[?&]dl=0/g, "").replace(/[?&]dl=1/g, "");
+        url += (url.includes("?") ? "&" : "?") + "raw=1";
+      }
+
+      return url;
+    }
+
+    /**
+     * Chuẩn hóa đường dẫn mạng xã hội (Facebook, TikTok, Zalo)
+     */
+    function normalizeSocialUrl(platform, input) {
+      if (!input || typeof input !== "string") return "";
+      const val = input.trim();
+      if (!val) return "";
+
+      if (platform === "zalo") {
+        // Nếu người dùng nhập số điện thoại Zalo (vd: 0912345678 hoặc +84912345678)
+        const digitsOnly = val.replace(/[\s.-]/g, "");
+        if (/^(\+?84|0)\d{8,10}$/.test(digitsOnly)) {
+          const cleanPhone = digitsOnly.replace(/^\+84/, "0");
+          return `https://zalo.me/${cleanPhone}`;
+        }
+      }
+
+      if (platform === "tiktok") {
+        // Nếu nhập @username hoặc username không có domain
+        if (!val.includes(".") && !val.startsWith("http")) {
+          const handle = val.startsWith("@") ? val : `@${val}`;
+          return `https://www.tiktok.com/${handle}`;
+        }
+      }
+
+      if (/^https?:\/\//i.test(val)) {
+        return val;
+      }
+      return `https://${val}`;
+    }
+
+    /**
+     * Tải cấu hình từ localStorage hoặc dùng mặc định
+     */
+    function loadProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_PROFILE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        // Bỏ qua lỗi storage nếu trình duyệt chặn
+      }
+      return { ...DEFAULT_PROFILE };
+    }
+
+    /**
+     * Áp dụng dữ liệu profile lên giao diện và video nền
+     */
+    function applyProfileToUI(data) {
+      const directVideo = normalizeDirectVideoUrl(data.videoUrl);
+      if (bgVideo.getAttribute("src") !== directVideo) {
+        bgVideo.src = directVideo;
         bgVideo.load();
         bgVideo.play().catch(() => {});
       }
 
-      document.getElementById("profileAvatar").src = currentProfile.avatar || DEFAULT_PROFILE.avatar;
-      document.getElementById("profileName").textContent = currentProfile.name || DEFAULT_PROFILE.name;
-      document.getElementById("profileHandle").textContent = currentProfile.handle || DEFAULT_PROFILE.handle;
-      document.getElementById("profileBio").textContent = currentProfile.bio || DEFAULT_PROFILE.bio;
+      document.getElementById("profileAvatar").src = data.avatar || DEFAULT_PROFILE.avatar;
+      document.getElementById("profileName").textContent = data.name || DEFAULT_PROFILE.name;
+      document.getElementById("profileTagline").textContent = data.tagline || DEFAULT_PROFILE.tagline;
+      document.getElementById("profileBio").textContent = data.bio || DEFAULT_PROFILE.bio;
 
-      document.getElementById("statVal1").textContent = currentProfile.statVal1 || DEFAULT_PROFILE.statVal1;
-      document.getElementById("statLbl1").textContent = currentProfile.statLbl1 || DEFAULT_PROFILE.statLbl1;
-      document.getElementById("statVal2").textContent = currentProfile.statVal2 || DEFAULT_PROFILE.statVal2;
-      document.getElementById("statLbl2").textContent = currentProfile.statLbl2 || DEFAULT_PROFILE.statLbl2;
-      document.getElementById("statVal3").textContent = currentProfile.statVal3 || DEFAULT_PROFILE.statVal3;
-      document.getElementById("statLbl3").textContent = currentProfile.statLbl3 || DEFAULT_PROFILE.statLbl3;
+      document.getElementById("stat1Val").textContent = data.stat1Val || DEFAULT_PROFILE.stat1Val;
+      document.getElementById("stat1Lbl").textContent = data.stat1Lbl || DEFAULT_PROFILE.stat1Lbl;
+      document.getElementById("stat2Val").textContent = data.stat2Val || DEFAULT_PROFILE.stat2Val;
+      document.getElementById("stat2Lbl").textContent = data.stat2Lbl || DEFAULT_PROFILE.stat2Lbl;
+      document.getElementById("stat3Val").textContent = data.stat3Val || DEFAULT_PROFILE.stat3Val;
+      document.getElementById("stat3Lbl").textContent = data.stat3Lbl || DEFAULT_PROFILE.stat3Lbl;
 
-      const fbLink = normalizeSocialUrl("facebook", currentProfile.facebook);
-      const ttLink = normalizeSocialUrl("tiktok", currentProfile.tiktok);
-      const zlLink = normalizeSocialUrl("zalo", currentProfile.zalo);
+      const fbLink = document.getElementById("linkFb");
+      const tiktokLink = document.getElementById("linkTiktok");
+      const zaloLink = document.getElementById("linkZalo");
 
-      document.getElementById("btnFacebook").setAttribute("href", fbLink || "#");
-      document.getElementById("btnTikTok").setAttribute("href", ttLink || "#");
-      document.getElementById("btnZalo").setAttribute("href", zlLink || "#");
+      fbLink.href = normalizeSocialUrl("facebook", data.fbUrl) || "#";
+      tiktokLink.href = normalizeSocialUrl("tiktok", data.tiktokUrl) || "#";
+      zaloLink.href = normalizeSocialUrl("zalo", data.zaloUrl) || "#";
     }
 
-    // Kiểm tra nếu URL mạng xã hội đang trống thì thông báo toast thay vì chuyển trang lỗi
-    function setupSocialLinksValidation() {
-      const socialButtons = [
-        { id: "btnFacebook", platform: "facebook", label: "Facebook" },
-        { id: "btnTikTok", platform: "tiktok", label: "TikTok" },
-        { id: "btnZalo", platform: "zalo", label: "Zalo" }
+    /**
+     * Xử lý bấm nút mạng xã hội đáng tin cậy trên mọi thiết bị
+     */
+    function bindSocialButtons() {
+      const socialLinks = [
+        { id: "linkFb", label: "Facebook" },
+        { id: "linkTiktok", label: "TikTok" },
+        { id: "linkZalo", label: "Zalo" }
       ];
 
-      socialButtons.forEach((item) => {
-        const el = document.getElementById(item.id);
+      socialLinks.forEach(({ id, label }) => {
+        const el = document.getElementById(id);
         if (!el) return;
+
         el.addEventListener("click", (e) => {
-          const normalized = normalizeSocialUrl(item.platform, currentProfile[item.platform]);
-          if (!normalized) {
+          const href = el.getAttribute("href");
+          if (!href || href === "#") {
             e.preventDefault();
-            showToast(`Chưa thiết lập đường dẫn ${item.label}!`);
-          } else {
-            el.setAttribute("href", normalized);
+            showToast(`Chưa gắn đường dẫn ${label}!`);
+            return;
           }
+          // Đảm bảo mở trang mượt mà, đồng thời kích hoạt âm thanh video
+          unlockAudioAndSensors();
         });
       });
     }
 
-    // Tự động tạm dừng video khi ẩn tab và phát lại khi quay lại tab
+    /**
+     * =========================================================================
+     * 3. TỰ ĐỘNG PHÁT ÂM THANH VIDEO NỀN & KÍCH HOẠT CẢM BIẾN 5D KHI CHẠM WEB
+     * =========================================================================
+     */
+    let audioUnlocked = false;
+    let sensorPermissionRequested = false;
+
+    // Trạng thái góc nghiêng 5D mượt mà (lerp 60/120FPS)
+    const tiltState = {
+      targetX: 0,
+      targetY: 0,
+      currentX: 0,
+      currentY: 0,
+      gyroX: 0,
+      gyroY: 0,
+      hasGyroData: false
+    };
+
+    /**
+     * Lắng nghe cảm biến con quay hồi chuyển (Android / thiết bị hỗ trợ sẵn)
+     */
+    function handleDeviceOrientation(event) {
+      if (event.beta === null || event.gamma === null) return;
+      tiltState.hasGyroData = true;
+      // beta: nghiêng trước/sau (-180..180), đặt góc cầm điện thoại tự nhiên ~45 độ
+      const betaClamped = Math.max(-35, Math.min(35, event.beta - 45));
+      const gammaClamped = Math.max(-35, Math.min(35, event.gamma));
+
+      tiltState.gyroX = (-betaClamped / 35) * 14;
+      tiltState.gyroY = (gammaClamped / 35) * 14;
+    }
+
+    // Đăng ký lắng nghe ngay từ đầu cho Android / trình duyệt không cần xin quyền
+    if (typeof window !== "undefined" && "DeviceOrientationEvent" in window) {
+      window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
+    }
+
+    /**
+     * Tự động mở tiếng video nền & xin quyền cảm biến 5D (iOS 13+) ở lần chạm đầu tiên
+     */
+    function unlockAudioAndSensors() {
+      // 1. Tự động bật âm thanh video nền
+      if (!audioUnlocked && bgVideo) {
+        try {
+          bgVideo.muted = false;
+          bgVideo.volume = 1.0;
+          const playPromise = bgVideo.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise
+              .then(() => {
+                audioUnlocked = true;
+              })
+              .catch(() => {
+                // Nếu trình duyệt vẫn chặn unmute, giữ muted để hình chạy mượt và thử lại lần chạm sau
+                bgVideo.muted = true;
+                bgVideo.play().catch(() => {});
+              });
+          } else {
+            audioUnlocked = true;
+          }
+        } catch (err) {
+          bgVideo.muted = true;
+        }
+      }
+
+      // 2. Tự động kích hoạt quyền cảm biến nghiêng 5D trên iOS 13+ (im lặng, không popup thừa)
+      if (
+        !sensorPermissionRequested &&
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        sensorPermissionRequested = true;
+        DeviceOrientationEvent.requestPermission()
+          .then((state) => {
+            if (state === "granted") {
+              window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
+            }
+          })
+          .catch(() => {
+            // Bắt lỗi im lặng nếu người dùng từ chối
+          });
+      }
+    }
+
+    // Lắng nghe tương tác đầu tiên của người dùng trên toàn trang
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evtName) => {
+      window.addEventListener(evtName, unlockAudioAndSensors, { passive: true });
+    });
+
+    // Tự động tạm dừng video khi ẩn tab và phát lại khi quay lại
     document.addEventListener("visibilitychange", () => {
+      if (!bgVideo) return;
       if (document.hidden) {
         bgVideo.pause();
       } else {
@@ -990,312 +949,309 @@
       }
     });
 
-    // Bật/Tắt âm thanh video nền
-    const toggleSoundBtn = document.getElementById("toggleSoundBtn");
-    const soundOffIcon = document.getElementById("soundOffIcon");
-    const soundOnIcon = document.getElementById("soundOnIcon");
+    /**
+     * =========================================================================
+     * 4. ĐỘNG CƠ HIỆU ỨNG KHÔNG GIAN 5D (GPU 60/120FPS - PC & MOBILE)
+     * =========================================================================
+     */
+    const orbs = [];
+    function initFloatingOrbs() {
+      if (!orbField) return;
+      const orbConfigs = [
+        { size: 90, top: "14%", left: "12%", color: "rgba(56, 189, 248, 0.22)", depth: 1.4 },
+        { size: 130, top: "74%", left: "78%", color: "rgba(129, 140, 248, 0.2)", depth: 1.8 },
+        { size: 70, top: "24%", left: "82%", color: "rgba(244, 114, 182, 0.22)", depth: 1.2 },
+        { size: 110, top: "78%", left: "16%", color: "rgba(56, 189, 248, 0.16)", depth: 1.5 }
+      ];
 
-    toggleSoundBtn.addEventListener("click", () => {
-      bgVideo.muted = !bgVideo.muted;
-      if (!bgVideo.muted) {
-        bgVideo.play().catch(() => {});
-        soundOffIcon.classList.add("hidden");
-        soundOnIcon.classList.remove("hidden");
-        showToast("Đã bật âm thanh video nền");
-      } else {
-        soundOnIcon.classList.add("hidden");
-        soundOffIcon.classList.remove("hidden");
-        showToast("Đã tắt âm thanh video nền");
-      }
-    });
-
-    // =========================================================================
-    // 6. ENGINE HIỆU ỨNG KHÔNG GIAN 5D (60/120FPS GPU-ACCELERATED)
-    // =========================================================================
-    const profileCard = document.getElementById("profileCard");
-    const cardGlare = document.getElementById("cardGlare");
-    const videoContainer = document.getElementById("videoContainer");
-
-    const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-    const maxTiltDegrees = isTouchDevice ? 10 : 14;
-
-    let targetNormX = 0;
-    let targetNormY = 0;
-    let currentNormX = 0;
-    let currentNormY = 0;
-    let isPointerActive = false;
-
-    // Di chuột trên PC
-    window.addEventListener(
-      "mousemove",
-      (e) => {
-        const nx = (e.clientX / window.innerWidth) * 2 - 1;
-        const ny = (e.clientY / window.innerHeight) * 2 - 1;
-        targetNormX = Math.max(-1, Math.min(1, nx));
-        targetNormY = Math.max(-1, Math.min(1, ny));
-        isPointerActive = true;
-        cardGlare.style.opacity = "1";
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "mouseleave",
-      () => {
-        targetNormX = 0;
-        targetNormY = 0;
-        isPointerActive = false;
-        cardGlare.style.opacity = "0";
-      },
-      { passive: true }
-    );
-
-    // Vuốt chạm vùng trống trên điện thoại (bỏ qua nếu chạm vào nút/link/input/modal)
-    let touchOriginX = 0;
-    let touchOriginY = 0;
-    let isDraggingCard = false;
-
-    profileCard.addEventListener(
-      "touchstart",
-      (e) => {
-        if (e.target.closest("a, button, input, textarea, .modal-backdrop")) {
-          isDraggingCard = false;
-          return;
-        }
-        if (e.touches.length === 1) {
-          isDraggingCard = true;
-          isPointerActive = true;
-          touchOriginX = e.touches[0].clientX;
-          touchOriginY = e.touches[0].clientY;
-          cardGlare.style.opacity = "0.9";
-        }
-      },
-      { passive: true }
-    );
-
-    profileCard.addEventListener(
-      "touchmove",
-      (e) => {
-        if (e.target.closest("a, button, input, textarea, .modal-backdrop") || !isDraggingCard) {
-          return;
-        }
-        if (e.touches.length === 1) {
-          const dx = (e.touches[0].clientX - touchOriginX) / (window.innerWidth * 0.42);
-          const dy = (e.touches[0].clientY - touchOriginY) / (window.innerHeight * 0.42);
-          targetNormX = Math.max(-1, Math.min(1, dx));
-          targetNormY = Math.max(-1, Math.min(1, dy));
-        }
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "touchend",
-      () => {
-        isDraggingCard = false;
-        isPointerActive = false;
-        targetNormX = 0;
-        targetNormY = 0;
-        cardGlare.style.opacity = "0";
-      },
-      { passive: true }
-    );
-
-    // Cảm biến 5D Con quay hồi chuyển (DeviceOrientationEvent, hỗ trợ iOS 13+)
-    let isGyroActive = false;
-    const gyroSensorBtn = document.getElementById("gyroSensorBtn");
-    const gyroBtnLabel = document.getElementById("gyroBtnLabel");
-
-    function onDeviceOrientation(event) {
-      if (!isGyroActive || isDraggingCard) return;
-      const gamma = event.gamma || 0;
-      const beta = (event.beta || 45) - 45;
-      targetNormX = Math.max(-1, Math.min(1, gamma / 28));
-      targetNormY = Math.max(-1, Math.min(1, beta / 28));
+      orbConfigs.forEach((cfg, idx) => {
+        const div = document.createElement("div");
+        div.className = "floating-orb";
+        div.style.width = `${cfg.size}px`;
+        div.style.height = `${cfg.size}px`;
+        div.style.top = cfg.top;
+        div.style.left = cfg.left;
+        div.style.background = `radial-gradient(circle, ${cfg.color}, transparent 70%)`;
+        div.style.animationDelay = `${idx * 1.2}s`;
+        orbField.appendChild(div);
+        orbs.push({ el: div, depth: cfg.depth });
+      });
     }
 
-    gyroSensorBtn.addEventListener("click", async () => {
-      if (typeof DeviceOrientationEvent === "undefined") {
-        showToast("Thiết bị không hỗ trợ cảm biến con quay hồi chuyển");
-        return;
+    // Kiểm tra phần tử chạm có phải nút bấm/link/input để không cản trở thao tác chạm
+    function isInteractiveTarget(target) {
+      if (!target || !(target instanceof Element)) return false;
+      return Boolean(target.closest("a, button, input, textarea, select, label, .modal-panel"));
+    }
+
+    // Tương tác di chuột trên PC
+    window.addEventListener("mousemove", (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1 .. 1
+      const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 .. 1
+
+      tiltState.targetX = -ny * 13;
+      tiltState.targetY = nx * 13;
+
+      if (cardGlare && profileCard) {
+        const rect = profileCard.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 100;
+        const relY = ((e.clientY - rect.top) / rect.height) * 100;
+        cardGlare.style.opacity = "1";
+        cardGlare.style.transform = `translate3d(${(relX - 50) * 0.45}%, ${(relY - 50) * 0.45}%, 0)`;
+      }
+    }, { passive: true });
+
+    window.addEventListener("mouseleave", () => {
+      tiltState.targetX = 0;
+      tiltState.targetY = 0;
+      if (cardGlare) cardGlare.style.opacity = "0";
+    });
+
+    // Tương tác vuốt chạm 5D trên Mobile (bỏ qua nếu chạm trực tiếp vào nút bấm)
+    window.addEventListener("touchmove", (e) => {
+      if (isInteractiveTarget(e.target)) return;
+      if (!e.touches || e.touches.length === 0) return;
+
+      const touch = e.touches[0];
+      const nx = (touch.clientX / window.innerWidth) * 2 - 1;
+      const ny = (touch.clientY / window.innerHeight) * 2 - 1;
+
+      tiltState.targetX = -ny * 13;
+      tiltState.targetY = nx * 13;
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      tiltState.targetX = 0;
+      tiltState.targetY = 0;
+    }, { passive: true });
+
+    // Vòng lặp Render 60/120FPS thuần GPU
+    function animate5DLoop() {
+      const desiredX = tiltState.hasGyroData ? tiltState.targetX + tiltState.gyroX : tiltState.targetX;
+      const desiredY = tiltState.hasGyroData ? tiltState.targetY + tiltState.gyroY : tiltState.targetY;
+
+      // Nội suy tuyến tính mượt mà
+      tiltState.currentX += (desiredX - tiltState.currentX) * 0.11;
+      tiltState.currentY += (desiredY - tiltState.currentY) * 0.11;
+
+      if (profileCard) {
+        profileCard.style.transform = `rotateX(${tiltState.currentX.toFixed(2)}deg) rotateY(${tiltState.currentY.toFixed(2)}deg) translateZ(0)`;
       }
 
-      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      // Chuyển động parallax nhẹ cho video nền và các hạt sáng
+      if (bgVideo) {
+        const bgMoveX = (-tiltState.currentY * 0.65).toFixed(2);
+        const bgMoveY = (tiltState.currentX * 0.65).toFixed(2);
+        bgVideo.style.transform = `translate3d(calc(-50% + ${bgMoveX}px), calc(-50% + ${bgMoveY}px), 0) scale(1.06)`;
+      }
+
+      for (let i = 0; i < orbs.length; i++) {
+        const orb = orbs[i];
+        const ox = (tiltState.currentY * 1.4 * orb.depth).toFixed(2);
+        const oy = (-tiltState.currentX * 1.4 * orb.depth).toFixed(2);
+        orb.el.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
+      }
+
+      requestAnimationFrame(animate5DLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 5. BẢO MẬT ADMIN IP & HỖ TRỢ ?myip + BẢNG TÙY CHỈNH
+     * =========================================================================
+     */
+    async function fetchPublicIp() {
+      const endpoints = [
+        "https://api.ipify.org?format=json",
+        "https://api64.ipify.org?format=json"
+      ];
+
+      for (const endpoint of endpoints) {
         try {
-          const permissionState = await DeviceOrientationEvent.requestPermission();
-          if (permissionState !== "granted") {
-            showToast("Bạn chưa cấp quyền truy cập cảm biến chuyển động");
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const json = await res.json();
+          if (json && json.ip) return String(json.ip).trim();
+        } catch (err) {
+          // Thử endpoint dự phòng tiếp theo
+        }
+      }
+      return "";
+    }
+
+    function copyTextToClipboard(text) {
+      if (!text) return false;
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (e) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    async function initAdminIpSecurity() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const showIpMode = urlParams.has("myip");
+
+      const myIpBadge = document.getElementById("myIpBadge");
+      const myIpText = document.getElementById("myIpText");
+      const copyIpBtn = document.getElementById("copyIpBtn");
+      const openAdminBtn = document.getElementById("openAdminBtn");
+
+      if (showIpMode && myIpBadge) {
+        myIpBadge.style.display = "inline-flex";
+      }
+
+      const ip = await fetchPublicIp();
+      detectedVisitorIp = ip;
+
+      if (showIpMode && myIpText) {
+        myIpText.textContent = ip ? `IP: ${ip}` : "Không lấy được IP";
+      }
+
+      if (copyIpBtn) {
+        copyIpBtn.addEventListener("click", () => {
+          if (!detectedVisitorIp) {
+            showToast("Chưa xác định được địa chỉ IP!");
             return;
           }
-        } catch (err) {
-          showToast("Không thể yêu cầu quyền cảm biến trên thiết bị này");
-          return;
+          if (copyTextToClipboard(detectedVisitorIp)) {
+            showToast(`Đã sao chép IP: ${detectedVisitorIp}`);
+          }
+        });
+      }
+
+      // Kiểm tra IP có khớp với danh sách ADMIN_IPS hay không
+      const normalizedAdminList = ADMIN_IPS.map((item) => String(item).trim().toLowerCase());
+      if (ip && normalizedAdminList.includes(ip.toLowerCase())) {
+        isAdminVerified = true;
+        if (openAdminBtn) {
+          openAdminBtn.style.display = "inline-flex";
         }
       }
-
-      isGyroActive = !isGyroActive;
-      if (isGyroActive) {
-        window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
-        gyroBtnLabel.textContent = "5D: Đang bật";
-        gyroSensorBtn.classList.add("border-cyan-400/60", "bg-cyan-500/20");
-        showToast("Đã kích hoạt Cảm biến 5D!");
-      } else {
-        window.removeEventListener("deviceorientation", onDeviceOrientation);
-        targetNormX = 0;
-        targetNormY = 0;
-        gyroBtnLabel.textContent = "Cảm biến 5D";
-        gyroSensorBtn.classList.remove("border-cyan-400/60", "bg-cyan-500/20");
-        showToast("Đã tắt Cảm biến 5D");
-      }
-    });
-
-    // Vòng lặp requestAnimationFrame dùng Lerp mượt mà 60/120FPS
-    let idleTick = 0;
-    function animate5DScene() {
-      if (!isPointerActive && !isGyroActive) {
-        idleTick += 0.015;
-        targetNormX = Math.sin(idleTick) * 0.14;
-        targetNormY = Math.cos(idleTick * 0.85) * 0.12;
-      }
-
-      const lerpFactor = 0.1;
-      currentNormX += (targetNormX - currentNormX) * lerpFactor;
-      currentNormY += (targetNormY - currentNormY) * lerpFactor;
-
-      const rotY = (currentNormX * maxTiltDegrees).toFixed(3);
-      const rotX = (-currentNormY * maxTiltDegrees).toFixed(3);
-
-      const parallaxX = (-currentNormX * 14).toFixed(2);
-      const parallaxY = (-currentNormY * 14).toFixed(2);
-
-      profileCard.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(0, 0, 0)`;
-      videoContainer.style.transform = `translate3d(${parallaxX}px, ${parallaxY}px, 0) scale(1.05)`;
-
-      if (isPointerActive || isGyroActive) {
-        const glarePosX = ((currentNormX + 1) * 50).toFixed(1);
-        const glarePosY = ((currentNormY + 1) * 50).toFixed(1);
-        cardGlare.style.background = `radial-gradient(circle at ${glarePosX}% ${glarePosY}%, rgba(255, 255, 255, 0.24) 0%, rgba(56, 189, 248, 0.09) 40%, transparent 72%)`;
-      }
-
-      requestAnimationFrame(animate5DScene);
     }
 
-    // =========================================================================
-    // 7. MODAL BẢNG ĐIỀU KHIỂN ADMIN
-    // =========================================================================
-    const adminCustomizeBtn = document.getElementById("adminCustomizeBtn");
-    const adminModalBackdrop = document.getElementById("adminModalBackdrop");
-    const closeAdminModalBtn = document.getElementById("closeAdminModalBtn");
-    const adminConfigForm = document.getElementById("adminConfigForm");
+    function initAdminModal() {
+      const openAdminBtn = document.getElementById("openAdminBtn");
+      const closeAdminBtn = document.getElementById("closeAdminBtn");
+      const adminModal = document.getElementById("adminModal");
+      const adminForm = document.getElementById("adminForm");
+      const copyConfigBtn = document.getElementById("copyConfigBtn");
+      const resetDefaultBtn = document.getElementById("resetDefaultBtn");
 
-    function openAdminModal() {
-      if (!isAdminAuthorized) return;
-
-      document.getElementById("cfgVideoUrl").value = currentProfile.videoUrl;
-      document.getElementById("cfgAvatar").value = currentProfile.avatar;
-      document.getElementById("cfgName").value = currentProfile.name;
-      document.getElementById("cfgHandle").value = currentProfile.handle;
-      document.getElementById("cfgBio").value = currentProfile.bio;
-
-      document.getElementById("cfgStatVal1").value = currentProfile.statVal1;
-      document.getElementById("cfgStatLbl1").value = currentProfile.statLbl1;
-      document.getElementById("cfgStatVal2").value = currentProfile.statVal2;
-      document.getElementById("cfgStatLbl2").value = currentProfile.statLbl2;
-      document.getElementById("cfgStatVal3").value = currentProfile.statVal3;
-      document.getElementById("cfgStatLbl3").value = currentProfile.statLbl3;
-
-      document.getElementById("cfgFacebook").value = currentProfile.facebook;
-      document.getElementById("cfgTikTok").value = currentProfile.tiktok;
-      document.getElementById("cfgZalo").value = currentProfile.zalo;
-
-      adminModalBackdrop.style.display = "flex";
-    }
-
-    function closeAdminModal() {
-      adminModalBackdrop.style.display = "none";
-    }
-
-    adminCustomizeBtn.addEventListener("click", openAdminModal);
-    closeAdminModalBtn.addEventListener("click", closeAdminModal);
-    adminModalBackdrop.addEventListener("click", (e) => {
-      if (e.target === adminModalBackdrop) {
-        closeAdminModal();
+      function populateForm() {
+        document.getElementById("inpVideoUrl").value = currentProfile.videoUrl || "";
+        document.getElementById("inpName").value = currentProfile.name || "";
+        document.getElementById("inpTagline").value = currentProfile.tagline || "";
+        document.getElementById("inpAvatar").value = currentProfile.avatar || "";
+        document.getElementById("inpBio").value = currentProfile.bio || "";
+        document.getElementById("inpStat1Val").value = currentProfile.stat1Val || "";
+        document.getElementById("inpStat1Lbl").value = currentProfile.stat1Lbl || "";
+        document.getElementById("inpStat2Val").value = currentProfile.stat2Val || "";
+        document.getElementById("inpStat2Lbl").value = currentProfile.stat2Lbl || "";
+        document.getElementById("inpStat3Val").value = currentProfile.stat3Val || "";
+        document.getElementById("inpStat3Lbl").value = currentProfile.stat3Lbl || "";
+        document.getElementById("inpFb").value = currentProfile.fbUrl || "";
+        document.getElementById("inpTiktok").value = currentProfile.tiktokUrl || "";
+        document.getElementById("inpZalo").value = currentProfile.zaloUrl || "";
       }
-    });
 
-    // Chọn nhanh video mặc định hoặc 2 video mẫu
-    document.querySelectorAll(".preset-video-choice").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const presetUrl = btn.getAttribute("data-video-preset");
-        if (presetUrl) {
-          document.getElementById("cfgVideoUrl").value = presetUrl;
-        }
-      });
-    });
+      if (openAdminBtn) {
+        openAdminBtn.addEventListener("click", () => {
+          if (!isAdminVerified) return;
+          populateForm();
+          adminModal.classList.add("active");
+        });
+      }
 
-    function collectFormConfig() {
-      const rawVideo = document.getElementById("cfgVideoUrl").value.trim();
-      return {
-        videoUrl: normalizeDirectVideoUrl(rawVideo) || DEFAULT_PROFILE.videoUrl,
-        avatar: document.getElementById("cfgAvatar").value.trim() || DEFAULT_PROFILE.avatar,
-        name: document.getElementById("cfgName").value.trim() || DEFAULT_PROFILE.name,
-        handle: document.getElementById("cfgHandle").value.trim() || DEFAULT_PROFILE.handle,
-        bio: document.getElementById("cfgBio").value.trim() || DEFAULT_PROFILE.bio,
-        statVal1: document.getElementById("cfgStatVal1").value.trim() || DEFAULT_PROFILE.statVal1,
-        statLbl1: document.getElementById("cfgStatLbl1").value.trim() || DEFAULT_PROFILE.statLbl1,
-        statVal2: document.getElementById("cfgStatVal2").value.trim() || DEFAULT_PROFILE.statVal2,
-        statLbl2: document.getElementById("cfgStatLbl2").value.trim() || DEFAULT_PROFILE.statLbl2,
-        statVal3: document.getElementById("cfgStatVal3").value.trim() || DEFAULT_PROFILE.statVal3,
-        statLbl3: document.getElementById("cfgStatLbl3").value.trim() || DEFAULT_PROFILE.statLbl3,
-        facebook: document.getElementById("cfgFacebook").value.trim(),
-        tiktok: document.getElementById("cfgTikTok").value.trim(),
-        zalo: document.getElementById("cfgZalo").value.trim()
-      };
+      if (closeAdminBtn) {
+        closeAdminBtn.addEventListener("click", () => {
+          adminModal.classList.remove("active");
+        });
+      }
+
+      if (adminModal) {
+        adminModal.addEventListener("click", (e) => {
+          if (e.target === adminModal) {
+            adminModal.classList.remove("active");
+          }
+        });
+      }
+
+      if (adminForm) {
+        adminForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!isAdminVerified) return;
+
+          const updated = {
+            videoUrl: normalizeDirectVideoUrl(document.getElementById("inpVideoUrl").value),
+            name: document.getElementById("inpName").value.trim() || DEFAULT_PROFILE.name,
+            tagline: document.getElementById("inpTagline").value.trim() || DEFAULT_PROFILE.tagline,
+            avatar: document.getElementById("inpAvatar").value.trim() || DEFAULT_PROFILE.avatar,
+            bio: document.getElementById("inpBio").value.trim() || DEFAULT_PROFILE.bio,
+            stat1Val: document.getElementById("inpStat1Val").value.trim() || DEFAULT_PROFILE.stat1Val,
+            stat1Lbl: document.getElementById("inpStat1Lbl").value.trim() || DEFAULT_PROFILE.stat1Lbl,
+            stat2Val: document.getElementById("inpStat2Val").value.trim() || DEFAULT_PROFILE.stat2Val,
+            stat2Lbl: document.getElementById("inpStat2Lbl").value.trim() || DEFAULT_PROFILE.stat2Lbl,
+            stat3Val: document.getElementById("inpStat3Val").value.trim() || DEFAULT_PROFILE.stat3Val,
+            stat3Lbl: document.getElementById("inpStat3Lbl").value.trim() || DEFAULT_PROFILE.stat3Lbl,
+            fbUrl: document.getElementById("inpFb").value.trim(),
+            tiktokUrl: document.getElementById("inpTiktok").value.trim(),
+            zaloUrl: document.getElementById("inpZalo").value.trim()
+          };
+
+          currentProfile = updated;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentProfile));
+          } catch (err) {}
+
+          applyProfileToUI(currentProfile);
+          adminModal.classList.remove("active");
+          showToast("Đã lưu cấu hình Profile!");
+        });
+      }
+
+      if (copyConfigBtn) {
+        copyConfigBtn.addEventListener("click", () => {
+          const codeSnippet = `const DEFAULT_PROFILE = ${JSON.stringify(currentProfile, null, 2)};`;
+          if (copyTextToClipboard(codeSnippet)) {
+            showToast("Đã copy mã DEFAULT_PROFILE!");
+          }
+        });
+      }
+
+      if (resetDefaultBtn) {
+        resetDefaultBtn.addEventListener("click", () => {
+          currentProfile = { ...DEFAULT_PROFILE };
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {}
+          applyProfileToUI(currentProfile);
+          populateForm();
+          showToast("Đã khôi phục cấu hình mặc định!");
+        });
+      }
     }
 
-    // Lưu cấu hình
-    adminConfigForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!isAdminAuthorized) return;
-
-      currentProfile = collectFormConfig();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentProfile));
-      } catch (err) {}
-
-      renderProfileUI();
-      closeAdminModal();
-      showToast("Đã lưu cấu hình & áp dụng ngay!");
-    });
-
-    // Copy Config (sao chép object DEFAULT_PROFILE JSON để dán cứng vào code HTML)
-    document.getElementById("copyConfigJsonBtn").addEventListener("click", () => {
-      if (!isAdminAuthorized) return;
-      const draftObj = collectFormConfig();
-      const formattedCode = `const DEFAULT_PROFILE = ${JSON.stringify(draftObj, null, 2)};`;
-      copyTextToClipboard(formattedCode, "Đã sao chép mã DEFAULT_PROFILE!");
-    });
-
-    // Khôi phục mặc định
-    document.getElementById("resetConfigBtn").addEventListener("click", () => {
-      if (!isAdminAuthorized) return;
-      currentProfile = { ...DEFAULT_PROFILE };
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (err) {}
-      renderProfileUI();
-      closeAdminModal();
-      showToast("Đã khôi phục cấu hình mặc định!");
-    });
-
-    // =========================================================================
-    // 8. KHỞI CHẠY TOÀN BỘ ỨNG DỤNG
-    // =========================================================================
+    // Khởi chạy toàn bộ ứng dụng khi trang tải xong
     window.addEventListener("DOMContentLoaded", () => {
-      loadStoredProfile();
-      setupSocialLinksValidation();
-      initAdminIpVerification();
-      requestAnimationFrame(animate5DScene);
+      applyProfileToUI(currentProfile);
+      bindSocialButtons();
+      initFloatingOrbs();
+      initAdminIpSecurity();
+      initAdminModal();
+      requestAnimationFrame(animate5DLoop);
     });
   </script>
 </body>
