@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trang Giới Thiệu Profile • 5D Interactive</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Tối ưu hóa GPU & chống lag 60/120fps */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background-color: #05070d;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* Container nền video với GPU acceleration */
+    #video-wrapper {
+      position: fixed;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      z-index: 0;
+      overflow: hidden;
+      will-change: transform;
+      transform: translate3d(0, 0, 0) scale(1.04);
+      pointer-events: none;
+    }
+
+    #bg-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.75) contrast(1.08);
+    }
+
+    /* Sân khấu không gian 5D/3D */
+    .stage-5d {
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+
+    /* Thẻ chính 3D */
+    #profile-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transform: rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.75),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Tối ưu hiệu năng kính mờ trên thiết bị cấu hình thấp / mobile */
+    @media (max-width: 640px) {
+      #profile-card {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+    }
+
+    /* Các lớp chiều sâu Z-axis tạo hiệu ứng 5D nổi khối */
+    .layer-z-1 {
+      transform: translateZ(22px);
+      transform-style: preserve-3d;
+    }
+    .layer-z-2 {
+      transform: translateZ(42px);
+      transform-style: preserve-3d;
+    }
+    .layer-z-3 {
+      transform: translateZ(62px);
+      transform-style: preserve-3d;
+    }
+
+    /* Ánh sáng phản chiếu Specular Glare theo góc nghiêng */
+    #card-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(56, 189, 248, 0.08) 35%,
+        transparent 70%
+      );
+      mix-blend-mode: screen;
+      z-index: 20;
+    }
+
+    /* Viền sáng neon động quanh avatar */
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .avatar-ring {
+      animation: spinSlow 8s linear infinite;
+      will-change: transform;
+    }
+
+    /* Custom Scrollbar cho modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 select-none">
+
+  <!-- Nền Video MP4 Toàn Màn Hình -->
+  <div id="video-wrapper">
+    <video
+      id="bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      poster="https://placehold.co/1920x1080/05070d/1e293b?text=Loading+5D+Space..."
+    >
+      <source id="bg-video-source" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-lines-27667-large.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- Lớp phủ gradient tăng độ tương phản chữ -->
+  <div class="fixed inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/35 to-slate-950/75 pointer-events-none z-0"></div>
+
+  <!-- Thanh điều khiển nhanh góc trên (Âm thanh, Cảm biến con quay, Cài đặt) -->
+  <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+    <!-- Nút bật cảm biến nghiêng điện thoại (iOS/Android) -->
+    <button
+      id="gyro-btn"
+      type="button"
+      title="Bật cảm biến nghiêng 5D trên điện thoại"
+      class="hidden sm:hidden items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-slate-900/65 hover:bg-slate-800/80 border border-white/15 backdrop-blur-md text-xs font-medium text-cyan-300 shadow-lg transition active:scale-95"
+    >
+      <i class="fa-solid fa-compass"></i>
+      <span id="gyro-text">Cảm biến 5D</span>
+    </button>
+
+    <!-- Nút Bật/Tắt Âm Thanh Video -->
+    <button
+      id="audio-btn"
+      type="button"
+      title="Bật / Tắt âm thanh video nền"
+      class="w-11 h-11 rounded-2xl bg-slate-900/65 hover:bg-slate-800/80 border border-white/15 backdrop-blur-md flex items-center justify-center text-slate-200 shadow-lg transition active:scale-95"
+    >
+      <i id="audio-icon" class="fa-solid fa-volume-xmark text-base"></i>
+    </button>
+
+    <!-- Nút Mở Cài Đặt URL Video & Thông Tin -->
+    <button
+      id="settings-btn"
+      type="button"
+      title="Tùy chỉnh Video .MP4 & Profile"
+      class="px-3.5 h-11 rounded-2xl bg-slate-900/65 hover:bg-slate-800/80 border border-white/15 backdrop-blur-md flex items-center gap-2 text-xs sm:text-sm font-medium text-white shadow-lg transition active:scale-95"
+    >
+      <i class="fa-solid fa-sliders text-cyan-400"></i>
+      <span>Tùy chỉnh</span>
+    </button>
+  </div>
+
+  <!-- Thông báo Toast (thay thế alert) -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-cyan-400/30 text-cyan-200 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2"
+  >
+    <i class="fa-solid fa-circle-check text-cyan-400"></i>
+    <span id="toast-msg">Đã sao chép!</span>
+  </div>
+
+  <!-- Sân Khấu Chính 5D -->
+  <main class="stage-5d relative z-10 w-full max-w-md mx-auto my-auto">
+    <!-- Huy hiệu nổi 5D lớp ngoài (Floating Depth Badges) -->
+    <div
+      id="badge-left"
+      class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/70 border border-cyan-400/25 backdrop-blur-md text-xs font-medium text-cyan-300 shadow-xl absolute -top-5 -left-6 z-20 pointer-events-none"
+      style="will-change: transform;"
+    >
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="display-status">Sẵn sàng kết nối</span>
+    </div>
+
+    <div
+      id="badge-right"
+      class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/70 border border-purple-400/25 backdrop-blur-md text-xs font-medium text-purple-300 shadow-xl absolute -bottom-4 -right-5 z-20 pointer-events-none"
+      style="will-change: transform;"
+    >
+      <i class="fa-solid fa-cube text-purple-400"></i>
+      <span>5D Engine • 120FPS</span>
+    </div>
+
+    <!-- Thẻ Profile Glassmorphism 5D -->
+    <section id="profile-card" class="relative rounded-3xl p-6 sm:p-8 text-center">
+      <!-- Lớp phản chiếu ánh sáng Specular -->
+      <div id="card-glare"></div>
+
+      <!-- Khung Avatar Nổi Khối Lớp 3 -->
+      <div class="layer-z-3 relative w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5">
+        <div class="avatar-ring absolute -inset-1.5 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-fuchsia-500 opacity-85 blur-[2px]"></div>
+        <div class="relative w-full h-full rounded-full p-1 bg-slate-950/80 overflow-hidden shadow-2xl">
+          <img
+            id="display-avatar"
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
+            alt="Ảnh đại diện"
+            onerror="this.src='https://placehold.co/300x300/0f172a/38bdf8?text=AVATAR'"
+            class="w-full h-full object-cover rounded-full"
+          />
+        </div>
+        <!-- Huy hiệu xác minh -->
+        <div
+          title="Tài khoản đã xác thực"
+          class="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center border-2 border-slate-900 shadow-lg text-xs"
+        >
+          <i class="fa-solid fa-check font-bold"></i>
+        </div>
+      </div>
+
+      <!-- Tên & Chức danh Lớp 2 -->
+      <div class="layer-z-2 mb-4">
+        <h1 id="display-name" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
+          Minh Khôi Studio
+        </h1>
+        <p id="display-role" class="text-xs sm:text-sm font-medium text-cyan-300 mt-1 tracking-wide uppercase">
+          Creative Developer • Digital Artist
+        </p>
+      </div>
+
+      <!-- Tiểu sử ngắn Lớp 1 -->
+      <div class="layer-z-1 mb-6">
+        <p id="display-bio" class="text-sm text-slate-300 leading-relaxed max-w-xs mx-auto">
+          Đam mê thiết kế giao diện tương tác không gian 5D, tối ưu trải nghiệm mượt mà trên mọi thiết bị.
+        </p>
+      </div>
+
+      <!-- Thẻ thông số / Kỹ năng nhanh Lớp 1 -->
+      <div class="layer-z-1 grid grid-cols-3 gap-2.5 mb-6">
+        <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+          <div id="stat-1-val" class="font-display text-base sm:text-lg font-bold text-white">5+</div>
+          <div id="stat-1-lbl" class="text-[11px] text-slate-400">Năm KN</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+          <div id="stat-2-val" class="font-display text-base sm:text-lg font-bold text-cyan-300">120+</div>
+          <div id="stat-2-lbl" class="text-[11px] text-slate-400">Dự án</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+          <div id="stat-3-val" class="font-display text-base sm:text-lg font-bold text-fuchsia-300">VN</div>
+          <div id="stat-3-lbl" class="text-[11px] text-slate-400">Việt Nam</div>
+        </div>
+      </div>
+
+      <!-- Các nút liên kết mạng xã hội Lớp 2 -->
+      <div class="layer-z-2 space-y-2.5 mb-5">
+        <a
+          id="link-facebook"
+          href="https://facebook.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-white/8 hover:bg-blue-600/25 border border-white/10 hover:border-blue-400/40 transition-all duration-200 active:scale-[0.98]"
+        >
+          <span class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+              <i class="fa-brands fa-facebook-f"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-100">Facebook Cá Nhân</span>
+          </span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-blue-300 transition"></i>
+        </a>
+
+        <a
+          id="link-tiktok"
+          href="https://tiktok.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-white/8 hover:bg-fuchsia-600/25 border border-white/10 hover:border-fuchsia-400/40 transition-all duration-200 active:scale-[0.98]"
+        >
+          <span class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center">
+              <i class="fa-brands fa-tiktok"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-100">Kênh TikTok</span>
+          </span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-fuchsia-300 transition"></i>
+        </a>
+
+        <a
+          id="link-zalo"
+          href="https://zalo.me"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-white/8 hover:bg-cyan-600/25 border border-white/10 hover:border-cyan-400/40 transition-all duration-200 active:scale-[0.98]"
+        >
+          <span class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs">
+              Zalo
+            </span>
+            <span class="text-sm font-medium text-slate-100">Nhắn Tin Zalo</span>
+          </span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-cyan-300 transition"></i>
+        </a>
+      </div>
+
+      <!-- Nút sao chép nhanh Email / SĐT Lớp 2 -->
+      <div class="layer-z-2 grid grid-cols-2 gap-2.5">
+        <button
+          id="copy-phone-btn"
+          type="button"
+          class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition active:scale-95"
+        >
+          <i class="fa-solid fa-phone"></i>
+          <span id="display-phone">0988.888.888</span>
+        </button>
+
+        <button
+          id="copy-email-btn"
+          type="button"
+          class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium text-xs sm:text-sm transition active:scale-95"
+        >
+          <i class="fa-solid fa-envelope text-cyan-300"></i>
+          <span>Sao chép Email</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tùy Chỉnh URL Video .MP4 & Thông Tin Profile -->
+  <div
+    id="settings-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+  >
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/15 p-5 sm:p-6 shadow-2xl text-left">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Tùy Chỉnh Profile & Nền .MP4</h2>
+            <p class="text-xs text-slate-400">Tự động lưu trên trình duyệt của bạn</p>
+          </div>
+        </div>
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center transition"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="settings-form" class="space-y-4 mt-4">
+        <!-- URL Video MP4 -->
+        <div>
+          <label class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-1.5">
+            Link Video Nền (.MP4 trực tiếp)
+          </label>
+          <input
+            id="input-video-url"
+            type="url"
+            placeholder="https://example.com/background.mp4"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <!-- Mẫu video có sẵn để thử nhanh -->
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-preset="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-lines-27667-large.mp4" class="preset-video-btn px-2.5 py-1 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-[11px] text-slate-300 transition">
+              Mạng lưới Neon
+            </button>
+            <button type="button" data-preset="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" class="preset-video-btn px-2.5 py-1 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-[11px] text-slate-300 transition">
+              Vũ trụ 5D
+            </button>
+            <button type="button" data-preset="https://assets.mixkit.co/videos/preview/mixkit-blue-and-purple-abstract-liquid-background-41871-large.mp4" class="preset-video-btn px-2.5 py-1 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-[11px] text-slate-300 transition">
+              Sóng lỏng 3D
+            </button>
+          </div>
+        </div>
+
+        <!-- Link Ảnh Đại Diện -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Link Ảnh Đại Diện (Avatar URL)</label>
+          <input
+            id="input-avatar"
+            type="url"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+          />
+        </div>
+
+        <!-- Tên & Chức danh -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tên hiển thị</label>
+            <input
+              id="input-name"
+              type="text"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Chức danh / Nghề nghiệp</label>
+            <input
+              id="input-role"
+              type="text"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <!-- Tiểu sử -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Giới thiệu ngắn (Bio)</label>
+          <textarea
+            id="input-bio"
+            rows="2"
+            class="w-full px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <!-- Liên kết MXH -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Link Facebook</label>
+            <input
+              id="input-fb"
+              type="url"
+              class="w-full px-3 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Link TikTok</label>
+            <input
+              id="input-tiktok"
+              type="url"
+              class="w-full px-3 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Link Zalo</label>
+            <input
+              id="input-zalo"
+              type="url"
+              class="w-full px-3 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <!-- Số điện thoại & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Số điện thoại</label>
+            <input
+              id="input-phone"
+              type="text"
+              class="w-full px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Email liên hệ</label>
+            <input
+              id="input-email"
+              type="email"
+              class="w-full px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+          <button
+            id="reset-default-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 text-xs font-medium text-slate-300 hover:text-rose-300 transition"
+          >
+            Khôi phục mặc định
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-95"
+          >
+            Lưu & Áp Dụng
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Dữ liệu mặc định của Profile
+     */
+    const DEFAULT_PROFILE = {
+      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-lines-27667-large.mp4',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      name: 'Minh Khôi Studio',
+      role: 'Creative Developer • Digital Artist',
+      bio: 'Đam mê thiết kế giao diện tương tác không gian 5D, tối ưu trải nghiệm mượt mà trên mọi thiết bị.',
+      facebook: 'https://facebook.com',
+      tiktok: 'https://tiktok.com',
+      zalo: 'https://zalo.me',
+      phone: '0988.888.888',
+      email: 'contact@minhkhoi.vn',
+    };
+
+    const STORAGE_KEY = 'profile_5d_data_v1';
+    let currentProfile = { ...DEFAULT_PROFILE };
+
+    // DOM Elements
+    const bgVideo = document.getElementById('bg-video');
+    const bgVideoSource = document.getElementById('bg-video-source');
+    const videoWrapper = document.getElementById('video-wrapper');
+    const profileCard = document.getElementById('profile-card');
+    const cardGlare = document.getElementById('card-glare');
+    const badgeLeft = document.getElementById('badge-left');
+    const badgeRight = document.getElementById('badge-right');
+
+    // Toast helper (không dùng alert)
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // Copy to clipboard tương thích iframe & mobile
+    function copyText(text, label) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Đã sao chép ${label}: ${text}`);
+      } catch (err) {
+        showToast('Không thể sao chép tự động');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Tải & Render dữ liệu Profile
+    function loadProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          currentProfile = { ...DEFAULT_PROFILE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Không đọc được localStorage:', e);
+      }
+      applyProfileToUI();
+    }
+
+    function applyProfileToUI() {
+      // Cập nhật video nếu URL thay đổi
+      if (bgVideoSource.getAttribute('src') !== currentProfile.videoUrl) {
+        bgVideoSource.setAttribute('src', currentProfile.videoUrl);
+        bgVideo.load();
+        bgVideo.play().catch(() => {});
+      }
+
+      document.getElementById('display-avatar').src = currentProfile.avatar;
+      document.getElementById('display-name').textContent = currentProfile.name;
+      document.getElementById('display-role').textContent = currentProfile.role;
+      document.getElementById('display-bio').textContent = currentProfile.bio;
+      document.getElementById('link-facebook').href = currentProfile.facebook;
+      document.getElementById('link-tiktok').href = currentProfile.tiktok;
+      document.getElementById('link-zalo').href = currentProfile.zalo;
+      document.getElementById('display-phone').textContent = currentProfile.phone;
+    }
+
+    // =========================================================================
+    // ENGINE HIỆU ỨNG 5D KHÔNG LAG (60/120FPS VỚI REQUESTANIMATIONFRAME + LERP)
+    // =========================================================================
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const maxTilt = isMobile ? 10 : 14; // Góc nghiêng tối đa (độ)
+
+    // Trạng thái mục tiêu & trạng thái hiện tại để nội suy mượt (lerp)
+    let targetX = 0; // -1 đến 1
+    let targetY = 0; // -1 đến 1
+    let currentX = 0;
+    let currentY = 0;
+    let isInteracting = false;
+
+    // 1. Tương tác chuột trên Máy tính (Desktop)
+    window.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      targetX = Math.max(-1, Math.min(1, nx));
+      targetY = Math.max(-1, Math.min(1, ny));
+      isInteracting = true;
+      cardGlare.style.opacity = '1';
+    }, { passive: true });
+
+    window.addEventListener('mouseleave', () => {
+      targetX = 0;
+      targetY = 0;
+      isInteracting = false;
+      cardGlare.style.opacity = '0';
+    }, { passive: true });
+
+    // 2. Tương tác vuốt chạm trên Điện thoại (Touch Drag)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isInteracting = true;
+        cardGlare.style.opacity = '0.85';
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        const dx = (e.touches[0].clientX - touchStartX) / (window.innerWidth * 0.45);
+        const dy = (e.touches[0].clientY - touchStartY) / (window.innerHeight * 0.45);
+        targetX = Math.max(-1, Math.min(1, dx));
+        targetY = Math.max(-1, Math.min(1, dy));
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      targetX = 0;
+      targetY = 0;
+      isInteracting = false;
+      cardGlare.style.opacity = '0';
+    }, { passive: true });
+
+    // 3. Cảm biến con quay hồi chuyển trên Điện thoại (DeviceOrientation 5D Tilt)
+    let gyroEnabled = false;
+    const gyroBtn = document.getElementById('gyro-btn');
+
+    if (isMobile && window.DeviceOrientationEvent) {
+      gyroBtn.classList.remove('hidden');
+      gyroBtn.classList.add('flex');
+    }
+
+    function handleOrientation(event) {
+      if (!gyroEnabled || isInteracting) return;
+      // gamma: nghiêng trái/phải (-90..90), beta: nghiêng trước/sau (-180..180)
+      const gamma = event.gamma || 0;
+      const beta = (event.beta || 45) - 45; // Trừ góc cầm điện thoại tự nhiên ~45 độ
+      targetX = Math.max(-1, Math.min(1, gamma / 30));
+      targetY = Math.max(-1, Math.min(1, beta / 30));
+    }
+
+    gyroBtn.addEventListener('click', async () => {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const response = await DeviceOrientationEvent.requestPermission();
+          if (response === 'granted') {
+            gyroEnabled = !gyroEnabled;
+            window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+            showToast(gyroEnabled ? 'Đã bật cảm biến nghiêng 5D' : 'Đã tắt cảm biến nghiêng');
+          } else {
+            showToast('Bạn chưa cấp quyền cảm biến chuyển động');
+          }
+        } catch (err) {
+          showToast('Thiết bị không hỗ trợ cấp quyền cảm biến');
+        }
+      } else {
+        gyroEnabled = !gyroEnabled;
+        if (gyroEnabled) {
+          window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+          showToast('Đã bật cảm biến nghiêng 5D');
+        } else {
+          targetX = 0;
+          targetY = 0;
+          showToast('Đã tắt cảm biến nghiêng');
+        }
+      }
+      document.getElementById('gyro-text').textContent = gyroEnabled ? '5D: BẬT' : 'Cảm biến 5D';
+    });
+
+    // Vòng lặp Render chuẩn 60/120FPS chỉ sử dụng GPU Transform (không gây Reflow/Repaint)
+    let idlePhase = 0;
+    function render5DLoop() {
+      // Nếu người dùng không chạm/di chuột và tắt gyro, tạo chuyển động lơ lửng cực nhẹ
+      if (!isInteracting && !gyroEnabled) {
+        idlePhase += 0.015;
+        targetX = Math.sin(idlePhase) * 0.14;
+        targetY = Math.cos(idlePhase * 0.8) * 0.12;
+      }
+
+      // Nội suy tuyến tính (Lerp factor 0.1 giúp triệt tiêu giật lag cảm biến)
+      currentX += (targetX - currentX) * 0.1;
+      currentY += (targetY - currentY) * 0.1;
+
+      const rotateY = (currentX * maxTilt).toFixed(3);
+      const rotateX = (-currentY * maxTilt).toFixed(3);
+
+      // Dịch chuyển ngược chiều cho nền video tạo chiều sâu Parallax 5D
+      const bgMoveX = (-currentX * 16).toFixed(2);
+      const bgMoveY = (-currentY * 16).toFixed(2);
+
+      // Áp dụng GPU translate3d & rotate3d
+      profileCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(0, 0, 0)`;
+      videoWrapper.style.transform = `translate3d(${bgMoveX}px, ${bgMoveY}px, 0) scale(1.06)`;
+
+      // Chuyển động độc lập cho 2 huy hiệu nổi (Desktop)
+      if (!isMobile && badgeLeft && badgeRight) {
+        badgeLeft.style.transform = `translate3d(${(currentX * 22).toFixed(2)}px, ${(currentY * 18).toFixed(2)}px, 60px)`;
+        badgeRight.style.transform = `translate3d(${(-currentX * 20).toFixed(2)}px, ${(-currentY * 16).toFixed(2)}px, 60px)`;
+      }
+
+      // Cập nhật vị trí ánh sáng phản chiếu Glare
+      if (isInteracting) {
+        const glareX = ((currentX + 1) * 50).toFixed(1);
+        const glareY = ((currentY + 1) * 50).toFixed(1);
+        cardGlare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.24) 0%, rgba(56,189,248,0.08) 40%, transparent 72%)`;
+      }
+
+      requestAnimationFrame(render5DLoop);
+    }
+
+    // Tự động tạm dừng vòng lặp khi chuyển tab để tiết kiệm pin
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        bgVideo.pause();
+      } else {
+        bgVideo.play().catch(() => {});
+      }
+    });
+
+    // =========================================================================
+    // SỰ KIỆN NÚT BẤM & MODAL CÀI ĐẶT
+    // =========================================================================
+    const audioBtn = document.getElementById('audio-btn');
+    const audioIcon = document.getElementById('audio-icon');
+    audioBtn.addEventListener('click', () => {
+      bgVideo.muted = !bgVideo.muted;
+      if (!bgVideo.muted) {
+        bgVideo.play().catch(() => {});
+        audioIcon.className = 'fa-solid fa-volume-high text-cyan-400 text-base';
+        showToast('Đã bật âm thanh video nền');
+      } else {
+        audioIcon.className = 'fa-solid fa-volume-xmark text-base';
+        showToast('Đã tắt âm thanh');
+      }
+    });
+
+    // Sao chép nhanh SĐT & Email
+    document.getElementById('copy-phone-btn').addEventListener('click', () => {
+      copyText(currentProfile.phone, 'SĐT');
+    });
+    document.getElementById('copy-email-btn').addEventListener('click', () => {
+      copyText(currentProfile.email, 'Email');
+    });
+
+    // Modal Cài đặt
+    const settingsModal = document.getElementById('settings-modal');
+    const settingsBtn = document.getElementById('settings-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const settingsForm = document.getElementById('settings-form');
+
+    function openSettingsModal() {
+      document.getElementById('input-video-url').value = currentProfile.videoUrl;
+      document.getElementById('input-avatar').value = currentProfile.avatar;
+      document.getElementById('input-name').value = currentProfile.name;
+      document.getElementById('input-role').value = currentProfile.role;
+      document.getElementById('input-bio').value = currentProfile.bio;
+      document.getElementById('input-fb').value = currentProfile.facebook;
+      document.getElementById('input-tiktok').value = currentProfile.tiktok;
+      document.getElementById('input-zalo').value = currentProfile.zalo;
+      document.getElementById('input-phone').value = currentProfile.phone;
+      document.getElementById('input-email').value = currentProfile.email;
+
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+
+    settingsBtn.addEventListener('click', openSettingsModal);
+    closeModalBtn.addEventListener('click', closeSettingsModal);
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    // Chọn nhanh video mẫu trong modal
+    document.querySelectorAll('.preset-video-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('input-video-url').value = btn.getAttribute('data-preset');
+      });
+    });
+
+    // Lưu cài đặt
+    settingsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentProfile = {
+        videoUrl: document.getElementById('input-video-url').value.trim() || DEFAULT_PROFILE.videoUrl,
+        avatar: document.getElementById('input-avatar').value.trim() || DEFAULT_PROFILE.avatar,
+        name: document.getElementById('input-name').value.trim() || DEFAULT_PROFILE.name,
+        role: document.getElementById('input-role').value.trim() || DEFAULT_PROFILE.role,
+        bio: document.getElementById('input-bio').value.trim() || DEFAULT_PROFILE.bio,
+        facebook: document.getElementById('input-fb').value.trim() || DEFAULT_PROFILE.facebook,
+        tiktok: document.getElementById('input-tiktok').value.trim() || DEFAULT_PROFILE.tiktok,
+        zalo: document.getElementById('input-zalo').value.trim() || DEFAULT_PROFILE.zalo,
+        phone: document.getElementById('input-phone').value.trim() || DEFAULT_PROFILE.phone,
+        email: document.getElementById('input-email').value.trim() || DEFAULT_PROFILE.email,
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentProfile));
+      } catch (err) {}
+
+      applyProfileToUI();
+      closeSettingsModal();
+      showToast('Đã cập nhật Profile & Video nền .MP4!');
+    });
+
+    // Khôi phục mặc định
+    document.getElementById('reset-default-btn').addEventListener('click', () => {
+      currentProfile = { ...DEFAULT_PROFILE };
+      localStorage.removeItem(STORAGE_KEY);
+      applyProfileToUI();
+      closeSettingsModal();
+      showToast('Đã khôi phục cài đặt mặc định');
+    });
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      requestAnimationFrame(render5DLoop);
+    });
+  </script>
+</body>
+</html>
